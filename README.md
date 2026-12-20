@@ -100,6 +100,10 @@ cd frontend
 npm run dev
 ```
 
+If setup fails at any point — toolchain, Docker, identity, funding, network, or
+wallet — follow the [local setup troubleshooting decision tree](docs/troubleshooting.md#local-setup-troubleshooting-decision-tree)
+to find the failing step and its fix.
+
 The default `bash scripts/setup-local.sh` prepares the environment but does not
 deploy contracts. From the repository root, continue with:
 
@@ -149,6 +153,8 @@ bash scripts/docker-health.sh        # confirm the stack is ready
 ```
 
 See [docs/docker-environment.md](docs/docker-environment.md) for full instructions.
+If the stack does not come up or `docker-health.sh` reports a failure, use the
+[Docker section of the troubleshooting decision tree](docs/troubleshooting.md#local-setup-troubleshooting-decision-tree).
 
 ### Build contracts only
 
@@ -167,8 +173,11 @@ cargo test --features testutils
 > account, and no XLM balance needed. Only the workflows that submit real
 > transactions (deployment, KYC approval against a live registry, compliance
 > rule changes on-chain) require a funded Stellar identity. To set one up for
-> testnet use, run `bash scripts/setup-identity.sh veritoken-dev`. For a fully
-> local stack with no network dependency at all, see the
+> testnet use, run `bash scripts/setup-identity.sh veritoken-dev`. Before
+> relying on that identity for a deployment, confirm its backup and secret
+> access policy with the
+> [deployment identity backup verification](docs/deployment-automation.md#deployment-identity-backup-verification)
+> checks. For a fully local stack with no network dependency at all, see the
 > [Docker environment guide](docs/docker-environment.md).
 
 To run only the deployment smoke tests:
@@ -344,7 +353,7 @@ Veritoken/
 | [docs/property-dividend-distribution-rehearsal-guide.md](docs/property-dividend-distribution-rehearsal-guide.md) | End-to-end rehearsal guide for a test distribution: preflight, snapshot, deposit, entitlement verification, holder claims, and reconciliation |
 | [docs/property-holder-export-reconciliation-checklist.md](docs/property-holder-export-reconciliation-checklist.md) | Repeatable process for comparing on-chain share balances and dividend entitlements with the off-chain dividend ledger |
 | [docs/glossary.md](docs/glossary.md) | Definitions of Veritoken terms: tiers, jurisdictions, verifiers, lockups, retirement receipts, dividend index |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Common problems and fixes for contributors and operators |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | Common problems and fixes for contributors and operators, including the [local setup troubleshooting decision tree](docs/troubleshooting.md#local-setup-troubleshooting-decision-tree) |
 | [docs/examples/](docs/examples/) | Language-specific integration examples (Python, JavaScript), including the secret-free [mainnet read-only setup example](docs/examples/README.md#mainnet-read-only-setup) |
 | [docs/community-showcase.md](docs/community-showcase.md) | Community integrations, extensions, and reference implementations built on Veritoken |
 | [docs/gas-report.md](docs/gas-report.md) | Baseline gas and performance measurements |
@@ -361,6 +370,8 @@ To report a vulnerability, please follow the [Security Policy](SECURITY.md). Do 
 For operational incidents — emergency pause, admin key rotation, compromised verifier, contract upgrade — follow the [Incident Response Runbook](docs/incident-response.md).
 
 For deployment secret handling and safe environment variable practices, see [docs/secret-safe-deployment.md](docs/secret-safe-deployment.md).
+
+Before a deployment identity is used for real transactions, verify that its backup exists, is readable by the intended operators, and follows the documented secret-access policy — see [deployment identity backup verification](docs/deployment-automation.md#deployment-identity-backup-verification).
 
 For rollback and recovery procedures after a bad deployment or misconfiguration, see [docs/rollback-and-recovery.md](docs/rollback-and-recovery.md).
 

@@ -77,8 +77,19 @@ This contract is not required to load the app.
 
 ---
 
+## Environment-variable drift reporting
+
+When a deployment's configuration may have drifted from the approved baseline, record the differences using the [environment drift report template](environment-drift-report-template.md).
+
+- Compare the frontend `VITE_*` variables against the approved baseline in `frontend/.env.example` and the environment files under `env/*.env`.
+- Record only variable names, which baseline they were compared against, and whether each value is missing, extra, or different. Never paste real values into a drift report: secrets must never appear in it, and observed values should be redacted or replaced with synthetic examples.
+- Keep the report in the pull request or issue that tracks the drift so the comparison can be reproduced.
+
+---
+
 ## See also
 
+- [environment-drift-report-template.md](environment-drift-report-template.md) — template for recording configuration drift
 - [docker-environment.md](docker-environment.md) — the Docker stack sets several of these variables from `.env.docker`
 - [secret-safe-deployment.md](secret-safe-deployment.md) — how to handle keys and secrets
 - [troubleshooting.md](troubleshooting.md) — common setup problems

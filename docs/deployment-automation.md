@@ -728,6 +728,30 @@ Hand over contract IDs only when `status` is `passed` and `summary.failed` is
 `0`. A failed check carries a `detail` field where available; fix the cause and
 re-run `verify` rather than redeploying blindly.
 
+## Environment-variable drift reporting
+
+Use the [environment-variable drift report template](environment-drift-report-template.md)
+to record frontend, deployment, and indexer variables that differ from an
+approved baseline. The template is a review artifact, not a deployment step:
+it does not submit transactions or modify any config file.
+
+Compare the variables declared in these sources against the approved baseline
+for the target environment:
+
+- deployment configs: `deployment/config.testnet.json`,
+  `deployment/config.mainnet.example.json`, and
+  `deployment/examples/*/config.json`;
+- indexer variables: `services/event-indexer/src/config.ts`; and
+- frontend variables merged into `frontend/.env` (see the `env_key` fields in
+  the deployment configs).
+
+Record each difference with its source file, variable name, baseline value,
+observed value, and whether the change is approved. **No secret keys, seed
+phrases, RPC authentication headers, or other sensitive values may appear in
+the report** — record only the variable name and a redacted or synthetic
+description of the value, consistent with
+[docs/secret-safe-deployment.md](secret-safe-deployment.md).
+
 ## Environment variables
 
 | Variable | Purpose |

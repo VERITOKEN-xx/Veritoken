@@ -8,6 +8,33 @@ TypeScript scripts for deploying and verifying Veritoken contracts on Stellar.
 - A funded Stellar account (secret key)
 - Compiled WASM files (run `cargo build --target wasm32v1-none --release` from repo root)
 
+## Example Values and Secrets
+
+All example values in this README, in the deployment configs (for example
+`deployment/config.testnet.json`), and in the manifest templates are
+**synthetic placeholders** for illustration only. They are not real contract
+IDs, WASM hashes, account addresses, or network endpoints you should rely on
+without review. Replace them with values produced by an actual deployment
+before using a manifest for verification or release.
+
+`DEPLOYER_SECRET` (and any other secret key) must **never** be committed to the
+repository, pasted into issues or PRs, or stored in config or manifest files.
+Supply it only through the environment at run time, or through the GitHub
+Secrets described below. The `<your-secret-key>` / `<your-testnet-secret>`
+placeholders in the commands below are not valid keys and will fail if used
+verbatim.
+
+`verify-manifest.ts` rejects placeholder values (for example `C...` or
+`<sha256-hex>`), so an unedited template manifest cannot pass verification.
+
+> **Audited example configurations:** The example deployment configurations
+> and manifests in this directory were audited to confirm they contain only
+> non-secret, clearly marked placeholder values. To re-run that audit locally,
+> see the validation commands recorded in
+> [`docs/deployment-automation.md`](../../docs/deployment-automation.md)
+> (manifest review checklist) and run `verify-manifest.ts` against any manifest
+> you intend to use.
+
 ## Setup
 
 ```bash
@@ -177,8 +204,10 @@ The deployment workflows require two [GitHub Environments](https://docs.github.c
 }
 ```
 
-The values above are placeholders for illustration only; a real manifest must
-contain actual contract IDs and SHA-256 WASM hashes. See the manifest review
+The values above are synthetic placeholders for illustration only; a real
+manifest must contain actual contract IDs and SHA-256 WASM hashes produced by a
+deployment. `verify-manifest.ts` rejects these placeholder values, so an
+unedited template manifest cannot pass verification. See the manifest review
 checklist in
 [`docs/deployment-automation.md`](../../docs/deployment-automation.md) for the
 required fields and how reviewers verify code and metadata digests.
@@ -189,3 +218,6 @@ required fields and how reviewers verify code and metadata digests.
   pre-deployment go/no-go worksheet, deployment manifest review checklist, and
   deployment resume scenarios (partial deploy, retry, network timeout,
   mismatched manifest, and interrupted verification).
+- [`docs/deployment-automation.md`](../../docs/deployment-automation.md) —
+  audited example deployment configurations and the validation commands used
+  to confirm they contain no secrets or real identifiers.
