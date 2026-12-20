@@ -54,8 +54,11 @@ docker compose exec contracts bash
 Then run the normal scripts:
 
 ```bash
-# Create and fund a local identity
-bash scripts/setup-identity.sh veritoken-dev
+# Create an identity and fund it on the local standalone network.
+# setup-identity.sh funds on public testnet, so do not use it for this step.
+stellar keys generate --network standalone veritoken-dev
+ADDR=$(stellar keys address veritoken-dev)
+curl --fail --show-error "http://stellar:8000/friendbot?addr=$ADDR"
 
 # Build and deploy all contracts; writes contract IDs to frontend/.env
 bash scripts/deploy.sh veritoken-dev

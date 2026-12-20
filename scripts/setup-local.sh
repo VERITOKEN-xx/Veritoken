@@ -14,7 +14,7 @@
 #   1. Checks required tools (Rust, stellar CLI, Node.js, Python 3)
 #   2. Copies env templates if not already present
 #   3. Installs Node.js dependencies (root + frontend + sdk)
-#   4. Creates and funds a testnet identity (or standalone via Docker)
+#   4. Creates and funds a testnet identity, or starts the standalone stack in Docker mode
 #   5. Optionally builds and deploys contracts
 #   6. Prints a summary of what to do next
 

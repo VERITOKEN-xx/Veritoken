@@ -108,10 +108,17 @@ STELLAR_NETWORK=testnet bash scripts/deploy.sh veritoken-dev
 npm --workspace frontend run dev
 ```
 
+If setup fails, use the
+[Local Setup Troubleshooting Decision Tree](docs/local-setup-troubleshooting.md)
+to find the right toolchain, Docker, identity, funding, network, or wallet
+diagnostic.
+
 With `bash scripts/setup-local.sh --deploy`, contracts are deployed and verified
 and frontend contract IDs are written before setup completes. Your next command
 from the repository root is `npm --workspace frontend run dev`. If you choose a
 custom `--identity` or `--network`, use those same values for a later deployment.
+For network-specific identity and funding behavior, see the
+[local setup troubleshooting decision tree](docs/local-setup-troubleshooting.md#network-caveat).
 With `--docker`, the frontend starts automatically; setup does not deploy contracts,
 even if `--deploy` is also supplied. Follow the deployment steps in the
 [Docker environment guide](docs/docker-environment.md#building-and-deploying-contracts).
