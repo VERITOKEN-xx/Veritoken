@@ -177,6 +177,10 @@ Notes:
   named network alias is used.
 - `verify` reads the network from the manifest, not from `STELLAR_NETWORK`.
 
+See [Network RPC endpoint selection](#network-rpc-endpoint-selection) for how
+the endpoint is resolved, what happens when it is unreachable, and the privacy
+considerations of third-party RPC hosts.
+
 Example of a safe review before a testnet deployment:
 
 ```bash
@@ -190,6 +194,108 @@ stellar keys address veritoken-dev
 
 bash scripts/deploy.sh veritoken-dev
 ```
+
+## Network RPC endpoint selection
+
+Every transaction-submitting command (`deploy`, `DEPLOY_RESUME=1 deploy.sh`)
+and every read-only network command (`verify`, `simulate-upgrade --identity`)
+needs exactly one RPC endpoint. The endpoint is resolved from the inputs below;
+no other source (for example a Stellar CLI config file) is consulted by the
+orchestrator.
+
+### Resolution order
+
+1. **Explicit CLI flags** — `--rpc-url` together with `--network-passphrase`.
+   Both must be supplied; a lone `--rpc-url` or `--network-passphrase` is
+   ignored and resolution falls through to the next step.
+2. **Environment variables** — `STELLAR_RPC_URL` together with
+   `STELLAR_NETWORK_PASSPHRASE`, with the same both-or-neither rule.
+3. **Named network alias** — `--network` or `STELLAR_NETWORK` (default
+   `testnet`). The alias is passed to the Stellar CLI, which resolves the
+   endpoint for that network. `mainnet` and `public` additionally require a
+   `production` profile config (see [Mainnet profile](#mainnet-profile)).
+
+For `verify`, the network block recorded in the manifest (`network.name`, and
+`network.rpc_url` / `network.passphrase` for custom networks) is the source of
+truth; `STELLAR_NETWORK`, `STELLAR_RPC_URL`, and `STELLAR_NETWORK_PASSPHRASE`
+are not read. To check a different endpoint, point `--manifest` at the manifest
+produced for that network.
+
+The deployment config files (`deployment/config.testnet.json`,
+`deployment/config.mainnet.example.json`) do **not** carry an RPC URL field.
+They select a network by name only; the endpoint comes from the steps above.
+The frontend and SDK resolve their own endpoint separately — see
+[SDK and frontend endpoint selection](#sdk-and-frontend-endpoint-selection).
+
+### Fallback behavior
+
+There is no automatic failover between RPC hosts. If the selected endpoint is
+unreachable, times out, or returns an error, the run aborts with an `ERROR:`
+line and the checkpoint reflects only operations that completed before the
+failure. A timeout does **not** prove the transaction failed on-chain — it may
+have been submitted. Follow [Network timeout](#network-timeout) before
+retrying, and do not switch endpoints mid-run: a resume must use the same
+network and endpoint recorded in the checkpoint, or it aborts as a
+[mismatched manifest](#mismatched-manifest).
+
+To move to a different endpoint, finish or abandon the current run cleanly and
+start a fresh deployment (or a fresh `verify` against the matching manifest).
+Never hand-edit the checkpoint or manifest to change the endpoint.
+
+### Health checks
+
+Configured `health_check` entries in the deployment config are read-only
+getters invoked during `verify` (and during the post-deploy verification
+phase) through `stellar contract invoke` without `--send`. They confirm that
+the deployed contract answers on the selected endpoint; they are **not** an
+endpoint liveness probe and are not run before a deployment. Do not point a
+`health_check` at a function that writes state. A failing health check fails
+verification and leaves the previous manifest and `frontend/.env` untouched.
+
+### SDK and frontend endpoint selection
+
+The SDK (`sdk/src/network.ts`) and the frontend select their RPC endpoint
+independently of the deployment CLI, from their own build-time environment
+variables. They do not read `STELLAR_RPC_URL` or `STELLAR_NETWORK_PASSPHRASE`.
+Keep the SDK/frontend endpoint and the deployment endpoint pointed at the same
+network when verifying a deployment; a mismatch shows up as failed code-hash or
+metadata checks, not as a configuration error.
+
+### Privacy considerations for third-party RPC hosts
+
+An RPC host sees every request the CLI makes: contract IDs, function names and
+arguments, source account addresses, and the timing of each call. Treat the
+endpoint as an observer of your deployment.
+
+- Prefer a host you operate or a provider covered by your organization's data
+  processing agreement for mainnet runs.
+- Do not put credentials, API keys, or tokens in `--rpc-url` or
+  `STELLAR_RPC_URL`; the configuration schema rejects RPC authentication
+  headers and they would be recorded in shell history, process listings, and
+  the manifest's `network` block. Use the provider's documented header-free
+  endpoint or a local proxy if authentication is required.
+- Public testnet endpoints are shared and rate-limited; do not rely on them for
+  reproducible timing or for mainnet promotion evidence.
+- Examples in this document use synthetic URLs only (for example
+  `https://rpc.example.invalid`). Replace them with your own endpoint.
+
+### Validation evidence and environment limits
+
+This section was written from `scripts/deployment/cli.py`,
+`scripts/deployment/runner.py`, `deployment/config.testnet.json`,
+`deployment/config.mainnet.example.json`, `deployment/scripts/README.md`, and
+`sdk/src/network.ts`, and checked offline with:
+
+```bash
+PYTHONPATH=scripts python3 -m unittest discover \
+  -s scripts/deployment/tests -v
+```
+
+No live RPC endpoint was contacted while writing this section. Fallback,
+timeout, and health-check behavior against a real third-party host is
+**unverified** until exercised against a funded testnet identity; record the
+endpoint used and the outcome in the
+[pre-deployment go/no-go worksheet](pre-deployment-go-no-go-worksheet.md).
 
 ## Upgrade simulation
 
@@ -733,7 +839,7 @@ re-run `verify` rather than redeploying blindly.
 | Variable | Purpose |
 |---|---|
 | `STELLAR_NETWORK` | Stellar CLI network alias; default `testnet` |
-| `STELLAR_RPC_URL` | Custom RPC URL; requires `STELLAR_NETWORK_PASSPHRASE` |
+| `STELLAR_RPC_URL` | Custom RPC URL; requires `STELLAR_NETWORK_PASSPHRASE` (see [Network RPC endpoint selection](#network-rpc-endpoint-selection)) |
 | `STELLAR_NETWORK_PASSPHRASE` | Passphrase paired with a custom RPC URL |
 | `STELLAR_BIN` | Alternate Stellar CLI executable |
 | `PYTHON_BIN` | Alternate Python 3 executable |

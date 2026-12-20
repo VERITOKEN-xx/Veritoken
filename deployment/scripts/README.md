@@ -28,7 +28,7 @@ manifest JSON with the new contract IDs.
 | Variable | Description |
 |---|---|
 | `DEPLOYER_SECRET` | Stellar secret key of the deployer account |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint |
+| `STELLAR_RPC_URL` | Soroban RPC endpoint (see [RPC endpoint selection](#rpc-endpoint-selection)) |
 | `STELLAR_NETWORK_PASSPHRASE` | Network passphrase |
 | `WASM_DIR` | Directory containing compiled `*.wasm` files |
 | `CONFIG_FILE` | Path to the deployment config JSON |
@@ -85,7 +85,7 @@ Checks that the deployer account exists and has at least `MIN_BALANCE_XLM` XLM
 | Variable | Description | Default |
 |---|---|---|
 | `DEPLOYER_SECRET` | Stellar secret key | required |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint | required |
+| `STELLAR_RPC_URL` | Soroban RPC endpoint (see [RPC endpoint selection](#rpc-endpoint-selection)) | required |
 | `MIN_BALANCE_XLM` | Minimum required XLM balance | `10` |
 
 **Run locally:**
@@ -116,7 +116,7 @@ verification.
 | Variable | Description |
 |---|---|
 | `MANIFEST_FILE` | Path to the manifest JSON to verify |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint |
+| `STELLAR_RPC_URL` | Soroban RPC endpoint (see [RPC endpoint selection](#rpc-endpoint-selection)) |
 | `STELLAR_NETWORK_PASSPHRASE` | Network passphrase |
 
 **Run locally:**
@@ -135,6 +135,49 @@ MANIFEST_FILE="../manifests/local-dev.json" \
 STELLAR_RPC_URL="http://localhost:8000/soroban/rpc" \
 STELLAR_NETWORK_PASSPHRASE="Standalone Network ; February 2017" \
 npx tsx verify-manifest.ts
+```
+
+## RPC Endpoint Selection
+
+Every script in this directory talks to a single Soroban RPC host, supplied via
+`STELLAR_RPC_URL`. The scripts do not read a list of hosts, do not retry across
+alternate endpoints, and do not perform their own health checks — they send
+requests to the one URL you provide and fail if that host is unreachable or
+returns an error. Selection, fallback, health, and privacy considerations for
+configured RPC hosts are documented in
+[`docs/deployment-automation.md`](../../docs/deployment-automation.md#rpc-endpoint-selection);
+read that section before choosing a host for a deployment.
+
+Points to keep in mind when setting `STELLAR_RPC_URL`:
+
+- **Match the network.** `STELLAR_RPC_URL` and `STELLAR_NETWORK_PASSPHRASE`
+  must describe the same network. A testnet passphrase with a mainnet RPC host
+  (or vice versa) will produce confusing failures or, worse, act on the wrong
+  network. The passphrase is not derived from the URL.
+- **One host per run.** If you want to fall back to a second host, re-run the
+  script with a different `STELLAR_RPC_URL`; there is no built-in failover.
+- **Health before deploy.** Confirm the host is healthy (for example with the
+  `getHealth` call shown in the local-node example above) before starting a
+  deployment, rather than relying on the script to detect it.
+- **Privacy.** RPC hosts see the contract IDs, account IDs, and transaction
+  payloads you submit. Prefer a host you operate or trust for mainnet work, and
+  avoid pasting private endpoints or API keys into issues, logs, or committed
+  files. Treat any URL containing credentials as a secret.
+- **No secrets in the URL.** Keep API keys and tokens out of `STELLAR_RPC_URL`
+  where possible; if a provider requires one, supply it through your shell or
+  CI secret store and never commit it.
+
+Synthetic examples (placeholders only — not real endpoints):
+
+```bash
+# Local standalone node
+STELLAR_RPC_URL="http://localhost:8000/soroban/rpc"
+
+# Public testnet RPC
+STELLAR_RPC_URL="https://soroban-testnet.stellar.org"
+
+# Self-hosted or provider endpoint (replace host with your own)
+STELLAR_RPC_URL="https://rpc.example.invalid/soroban"
 ```
 
 ## Required GitHub Secrets
@@ -186,6 +229,8 @@ required fields and how reviewers verify code and metadata digests.
 ## Related Documentation
 
 - [`docs/deployment-automation.md`](../../docs/deployment-automation.md) —
-  pre-deployment go/no-go worksheet, deployment manifest review checklist, and
+  pre-deployment go/no-go worksheet, deployment manifest review checklist,
   deployment resume scenarios (partial deploy, retry, network timeout,
-  mismatched manifest, and interrupted verification).
+  mismatched manifest, and interrupted verification), and RPC endpoint
+  selection guidance (selection, fallback, health, and privacy considerations
+  for configured RPC hosts).

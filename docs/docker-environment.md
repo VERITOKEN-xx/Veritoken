@@ -216,6 +216,159 @@ docker compose -f docker-compose.indexer.yml down -v   # also drop the postgres-
 
 ---
 
+## Docker Upgrade Procedure
+
+Use this procedure when pulling new commits, changing `.env.docker`, or
+upgrading the Stellar quickstart image. It covers the main stack
+(`docker-compose.yml`) and, when in use, the indexer stack
+(`docker-compose.indexer.yml`). Service names below match those compose files:
+`stellar`, `contracts`, `frontend` (main) and `postgres`, `stellar`, `indexer`
+(indexer).
+
+### 1. Pre-upgrade checks
+
+```bash
+# Record the current state so you can compare after the upgrade.
+docker compose --env-file .env.docker ps
+docker compose -f docker-compose.indexer.yml ps
+
+# Confirm the working tree is clean and note the commit you are leaving.
+git status --short
+git rev-parse --short HEAD
+
+# Back up the indexer database if you have indexed data you care about.
+docker compose -f docker-compose.indexer.yml exec postgres \
+  pg_dump -U veritoken veritoken_indexer > indexer-backup.sql
+```
+
+- If `frontend/.env` or `.env.docker` contains contract IDs from the current
+  local ledger, keep a copy. A `docker compose down` resets the `stellar`
+  ledger (see [Stopping the Stack](#stopping-the-stack)) and those IDs will no
+  longer resolve.
+- Do not commit `.env.docker`, `frontend/.env`, or `indexer-backup.sql`.
+
+### 2. Pull changes and rebuild images
+
+```bash
+git pull
+
+# Main stack: rebuild images and recreate containers.
+docker compose --env-file .env.docker up --build -d
+
+# Indexer stack (only if you run it): rebuild and recreate.
+docker compose -f docker-compose.indexer.yml up --build -d
+```
+
+`--build` forces a rebuild of the `contracts` and `frontend` images. If you
+changed base images or want to discard cached layers, run
+`docker compose --env-file .env.docker build --no-cache` first.
+
+### 3. Indexer schema migration
+
+The indexer runs its migrations from `migrations/` automatically on startup
+(see [Startup sequence](#startup-sequence)). To apply migrations explicitly
+without restarting the service, run the migration entry point inside the
+`indexer` container:
+
+```bash
+docker compose -f docker-compose.indexer.yml exec indexer \
+  node dist/db/migrate.js
+```
+
+The TypeScript source for this entry point is
+`services/event-indexer/src/db/migrate.ts`. If the compiled path is not present
+in your image, run it through the project's TypeScript runner instead:
+
+```bash
+docker compose -f docker-compose.indexer.yml exec indexer \
+  npx tsx src/db/migrate.ts
+```
+
+Migrations are idempotent; re-running them on an up-to-date database is a
+no-op. If a migration fails, the container logs show the error and compose
+restarts the service (`restart: unless-stopped`). Restore `indexer-backup.sql`
+before retrying if the failure left the schema in an unknown state.
+
+### 4. Frontend reconnect
+
+After a rebuild or a ledger reset, the frontend must pick up the current
+contract IDs:
+
+```bash
+# Re-deploy contracts if the ledger was reset (see Building and Deploying Contracts).
+docker compose --env-file .env.docker exec contracts \
+  bash scripts/deploy.sh veritoken-dev
+
+# Restart the frontend so Vite reloads frontend/.env.
+docker compose --env-file .env.docker restart frontend
+```
+
+The Vite dev server normally hot-reloads `frontend/.env`, but a restart is the
+reliable way to confirm the new IDs are loaded after an image rebuild.
+
+### 5. Health verification
+
+```bash
+bash scripts/docker-health.sh
+docker compose -f docker-compose.indexer.yml ps
+curl -s http://localhost:3001/health
+```
+
+`scripts/docker-health.sh` covers the main stack only. For the indexer, confirm
+all three services show `(healthy)` and `/health` returns HTTP `200` with
+`{ "status": "ok", ... }`. See [Health-check interpretation](#health-check-interpretation)
+for what each state means and what to do about it.
+
+### Validation record
+
+The commands above were checked against the repository files
+(`docker-compose.yml`, `docker-compose.indexer.yml`,
+`services/event-indexer/src/db/migrate.ts`, `scripts/docker-health.sh`) and the
+offline test suite:
+
+```bash
+PYTHONPATH=scripts python -m unittest discover -s scripts/deployment/tests -v
+```
+
+Not exercised in this environment: the `docker compose ... up --build`,
+`exec`, and `restart` commands, the `pg_dump` backup, and the indexer
+migration entry point. They require a running Docker daemon and network access
+to pull images, so they are documented from the compose files and service
+source rather than verified end to end. Confirm them on a machine with Docker
+before relying on this procedure for a production-adjacent upgrade.
+
+---
+
+## Health-check interpretation
+
+`scripts/docker-health.sh` checks three things in order: the Stellar Soroban
+RPC endpoint at `localhost:8000`, the `contracts` container (`cargo check`),
+and the Vite dev server at `localhost:5173`. It exits `0` when all checks pass
+and `1` when at least one fails, printing a summary that names each unmet
+prerequisite.
+
+| State | How to recognise it | Operator action | Escalate when |
+|---|---|---|---|
+| **Healthy** | Exit code `0`; summary lists all three checks as passed. | None. Proceed with development or deploy. | — |
+| **Starting** | Exit code `1`; the failing check is `stellar` or `frontend` and the container is still in its startup window (`docker compose ps` shows `starting` or no health status yet). | Wait 30–60 seconds and re-run `bash scripts/docker-health.sh`. Watch `docker compose logs -f stellar` or `frontend`. | Still failing after ~2 minutes, or the container is restarting in a loop. |
+| **Degraded** | Exit code `1`; one check fails while the others pass, and the failing container is `running` (for example `contracts` fails `cargo check`, or `frontend` does not answer on 5173). | Read the named prerequisite in the summary, then `docker compose logs <service>`. For `contracts`, run `cargo check --target wasm32-unknown-unknown` inside the container. For `frontend`, confirm `frontend/.env` has contract IDs. | The same check fails after a rebuild and a restart, or the logs show a crash unrelated to your local changes. |
+| **Failed** | Exit code `1`; two or more checks fail, or a container is `exited`/`unhealthy`. | Run `docker compose ps` and `docker compose logs` for each failing service. Check for host port conflicts on 8000/5173 and for a stopped Docker daemon. Restart with `docker compose --env-file .env.docker up -d`. | Containers exit immediately after restart, or the failure persists across `docker compose down` and a fresh `up --build`. |
+
+Notes:
+
+- The indexer stack is not covered by `scripts/docker-health.sh`. Interpret it
+  with `docker compose -f docker-compose.indexer.yml ps` and
+  `curl -s http://localhost:3001/health`: HTTP `200` is healthy, HTTP `503`
+  means the database is unreachable, and a restarting `indexer` container
+  usually means a configuration error (see [Startup sequence](#startup-sequence)).
+- `bash scripts/docker-health.sh --self-test` validates the failure path
+  without Docker and exits `0` only when the script correctly reports a
+  simulated unhealthy service. Run it after changing the script.
+- The script's exit codes and summary wording are the source of truth for this
+  table. If you change the script, update this table in the same change.
+
+---
+
 ## Stopping the Stack
 
 Stopping and resetting are different operations. Read the table before running a cleanup command.
