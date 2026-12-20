@@ -32,6 +32,11 @@ npm run test:ui          # Playwright's UI mode
 npm run report           # open the last HTML report
 ```
 
+For a manual, ordered walkthrough of the browser smoke path (load, wallet
+mock, route navigation, form submission, confirmation, and status views) and
+how each step maps to the Playwright specs in this package, see
+[`docs/browser-e2e-smoke-checklist.md`](../../docs/browser-e2e-smoke-checklist.md).
+
 `playwright.config.ts`'s `globalSetup` (`global-setup.ts`) does the heavy
 lifting before any spec runs: checks Docker is reachable, starts a
 `stellar/quickstart:latest --standalone` container, waits for its RPC to
