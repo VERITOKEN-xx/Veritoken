@@ -1,9 +1,28 @@
 #!/usr/bin/env bash
 # Check the KYC status of an address.
-# Usage: bash scripts/admin/check-kyc.sh <address>
+#
+# Usage:
+#   bash scripts/admin/check-kyc.sh <address>
 #
 # Example:
 #   bash scripts/admin/check-kyc.sh GA...
+#
+# Behavior:
+#   - Read-only query: calls the KYC registry's `get_record` entry point and
+#     prints the stored KYC record for the given address. It does not submit a
+#     transaction or modify on-chain state.
+#   - Network: taken from VITE_STELLAR_NETWORK (default: testnet).
+#   - Identity: the source account is taken from ADMIN_IDENTITY (default: alice).
+#     It is only used to sign the read-only simulation/invocation request.
+#   - Dry-run / confirmation: not applicable. This script performs no state
+#     changes, so it has no --dry-run flag and does not prompt for confirmation.
+#   - Output: prints a "==> KYC record for <address>:" header followed by the
+#     `stellar contract invoke` output for `get_record` (the record fields for
+#     the address, or an error if the address has no record).
+#
+# Environment:
+#   Loads variables from frontend/.env when that file exists.
+#   Requires VITE_KYC_REGISTRY_ID to be set (the KYC registry contract ID).
 
 set -euo pipefail
 

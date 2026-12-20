@@ -116,7 +116,41 @@ With `--docker`, the frontend starts automatically; setup does not deploy contra
 even if `--deploy` is also supplied. Follow the deployment steps in the
 [Docker environment guide](docs/docker-environment.md#building-and-deploying-contracts).
 
+### Setup script rerun behavior
+
+Both setup scripts are safe to rerun. The table below lists each action they
+perform and whether a rerun repeats it cleanly or needs manual cleanup first.
+See [docs/setup-script-rerun-behavior.md](docs/setup-script-rerun-behavior.md)
+for the full matrix, exact commands, and validation evidence.
+
+| Script | Action | Rerun behavior |
+|---|---|---|
+| `scripts/setup-local.sh` | Tool checks (Rust, `wasm32v1-none` target, Stellar CLI, Node.js ≥ 20) | Idempotent — checks only; missing tools are reported, not installed. |
+| `scripts/setup-local.sh` | `rustup target add wasm32v1-none` | Idempotent — already-installed target is a no-op. |
+| `scripts/setup-local.sh` | `npm install` (workspace dependencies) | Idempotent — reuses `node_modules`; rerun after changing `package.json`. |
+| `scripts/setup-local.sh` | `frontend/.env` creation from `frontend/.env.example` | Idempotent — an existing `frontend/.env` is left untouched. To regenerate, delete it first: `rm frontend/.env`. |
+| `scripts/setup-local.sh` | Identity generation (via `scripts/setup-identity.sh`) | Idempotent — an existing identity is reused, not overwritten. |
+| `scripts/setup-local.sh` | Friendbot funding (testnet only) | Idempotent — funding is requested again; repeated requests are harmless for local dev identities. |
+| `scripts/setup-local.sh --deploy` | Contract deploy and verification | Not idempotent — reruns deploy new contract instances and overwrite frontend contract IDs. Use `scripts/deploy.sh` resume/verification flow instead of rerunning setup with `--deploy`. |
+| `scripts/setup-local.sh --docker` | Docker stack path | Idempotent — starts the compose stack; contracts are not deployed. Use `docker compose --env-file .env.docker down` to reset the stack. |
+| `scripts/setup-identity.sh <name>` | Identity creation and Friendbot funding | Idempotent — reuses an existing identity; pass a new name to create another. |
+
+Synthetic example of a safe rerun:
+
+```bash
+bash scripts/setup-local.sh
+bash scripts/setup-local.sh            # safe: reuses identity, .env, and node_modules
+bash scripts/setup-identity.sh veritoken-dev   # safe: reuses existing identity
+```
+
+Validation evidence: the table was checked against the current script sources
+and the commands above were run locally on Linux with Node.js 20 and the
+Stellar CLI installed. Friendbot funding and `--deploy` were not exercised
+against a live network during this review; treat those rows as documented
+behavior rather than verified network results.
+
 For the full CLI reference (deploy, KYC, compliance, tests):
+=======
 
 ```bash
 bash scripts/veritoken-cli.sh help
@@ -319,6 +353,7 @@ Veritoken/
 | Document | Description |
 |---|---|
 | [docs/deployment-automation.md](docs/deployment-automation.md) | Resumable deployment, canonical manifests, and code/metadata verification |
+| [docs/setup-script-rerun-behavior.md](docs/setup-script-rerun-behavior.md) | Which setup actions are idempotent, which need manual cleanup, and validation evidence |
 | [docs/mainnet-deployment.md](docs/mainnet-deployment.md) | Step-by-step mainnet deployment with production checklist |
 | [docs/contract-initialization-prerequisites.md](docs/contract-initialization-prerequisites.md) | Every constructor and `initialize` parameter, and the one-time setup before an asset contract is usable |
 | [docs/role-separation.md](docs/role-separation.md) | How issuer, admin, compliance operator, KYC verifier, pauser, and upgrader map to on-chain authority, with separation recommendations |

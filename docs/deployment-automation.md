@@ -400,6 +400,11 @@ RPC call, a funded identity, or a Stellar CLI query must be marked as
 passed based on `plan` output alone. `plan` is offline and never proves that
 WASM files exist, that an identity is funded, or that a contract is reachable.
 
+Complete the funded-account budget worksheet in
+[`deployment/scripts/README.md`](../deployment/scripts/README.md) alongside this
+worksheet when preparing for testnet or mainnet, so transaction fees and
+account reserves are estimated before any transaction is submitted.
+
 ## Checkpoints and recovery
 
 The in-progress checkpoint is `deploy-manifest.partial.json` by default. It is

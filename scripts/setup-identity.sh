@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 # Create a testnet identity and fund it via Friendbot
 # Usage: bash scripts/setup-identity.sh [name]
+#
+# Rerun behavior:
+#   - Identity generation is safe to repeat: if the key already exists,
+#     `stellar keys generate` fails and the script reuses the existing key.
+#   - Friendbot funding is only meaningful for unfunded testnet accounts.
+#     On rerun (or for an already-funded account) the request may fail or
+#     be a no-op; errors are ignored and the script still exits successfully.
+#   - This script always targets the Stellar testnet; it never touches mainnet.
 
 set -euo pipefail
 
