@@ -324,6 +324,10 @@ Veritoken/
 | [docs/role-separation.md](docs/role-separation.md) | How issuer, admin, compliance operator, KYC verifier, pauser, and upgrader map to on-chain authority, with separation recommendations |
 | [docs/invoice-lifecycle-validation-worksheet.md](docs/invoice-lifecycle-validation-worksheet.md) | Invoice state transitions and rejections, each tied to a unit test |
 | [docs/event-name-review.md](docs/event-name-review.md) | Inventory of every contract event, and where the SDK and indexer names drift from it |
+| [docs/event-indexer-retention-policy.md](docs/event-indexer-retention-policy.md) | Event indexer retention policy: stored event classes, retention duration, archival, deletion, and access controls |
+| [docs/contract-negative-test-matrix.md](docs/contract-negative-test-matrix.md) | Test coverage and negative-test matrix for the Rust contracts: invalid roles, duplicate actions, boundary amounts, expiry, and paused-state cases |
+| [docs/frontend-test-coverage-map.md](docs/frontend-test-coverage-map.md) | Frontend test coverage map: routes, wallet states, forms, dialogs, tables, and error banners mapped to Vitest coverage |
+| [tests/integration/README.md](tests/integration/README.md) | Integration fixture maintenance checklist: fixture ownership, refresh, review, and network-independent execution requirements |
 | [docs/storage-patterns.md](docs/storage-patterns.md) | Storage tier rationale and TTL bump map for every `DataKey` |
 | [docs/storage-ttl-maintenance-schedule.md](docs/storage-ttl-maintenance-schedule.md) | Recurring maintenance and spot-check schedule for storage tiers and TTLs |
 | [docs/public-api-naming-audit.md](docs/public-api-naming-audit.md) | Naming consistency review of contract methods, parameters, and return descriptions |
