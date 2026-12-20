@@ -14,6 +14,7 @@ The **Errors** tables below summarize the most common codes. For the complete, s
 > - [Carbon Credit Token](#carbon-credit-token)
 > - [Common Workflows](#common-workflows)
 > - [Public API naming audit](#public-api-naming-audit)
+> - [Contract test coverage map](#contract-test-coverage-map)
 
 ---
 
@@ -1359,4 +1360,20 @@ documentation-only and were verified against the source in `contracts/`.
 
 ---
 
-*This reference is generated from the contract source at `contracts/`. If you find a discrepancy between this document and the source, the source is authoritative. See [storage-patterns.md](storage-patterns.md) for storage tier and TTL details.*
+## Contract test coverage map
+
+The [Contract Test Coverage Map](contract-test-coverage-map.md) maps every
+public entry point and business scenario described in this reference to the
+existing Rust unit and integration tests that exercise it, and lists the
+coverage gaps that remain. Use it when reviewing a change to a contract entry
+point, when adding a test, or when confirming which scenarios are already
+pinned by the test suite.
+
+The map is documentation-only: it records the tests that exist in
+`contracts/*/src/test.rs` and `contracts/*/tests/` at the time of writing and
+does not change contract behavior. If a test is added, renamed, or removed,
+update the map in the same change.
+
+---
+
+*This reference is generated from the contract source at `contracts/`. If you find a discrepancy between this document and the source, the source is authoritative. See [storage-patterns.md](storage-patterns.md) for storage tier and TTL details, and [contract-test-coverage-map.md](contract-test-coverage-map.md) for the mapping from entry points to Rust tests.*

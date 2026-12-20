@@ -148,7 +148,7 @@ docker compose --env-file .env.docker up --build
 bash scripts/docker-health.sh        # confirm the stack is ready
 ```
 
-See [docs/docker-environment.md](docs/docker-environment.md) for full instructions.
+See [docs/docker-environment.md](docs/docker-environment.md) for full instructions, including the [Docker profile selection guide](docs/docker-environment.md#profile-selection) (standalone, indexer, frontend, and combined stack profiles with resource needs) and the [Docker data-reset instructions](docs/docker-environment.md#resetting-data) (which volumes, containers, identities, and manifests are removed or retained).
 
 ### Build contracts only
 
@@ -186,7 +186,10 @@ IDs. Use `scripts/verify-deployment.sh` to check a real deployment. The crate
 has no `testutils` feature, so do not add `--features testutils` to this
 command. The broad command above already includes these tests. Per-crate
 commands are listed in
-[CONTRIBUTING.md](CONTRIBUTING.md#full-command-reference).
+[CONTRIBUTING.md](CONTRIBUTING.md#full-command-reference). For a map of
+public contract entry points and business scenarios to the existing unit and
+integration tests, see the
+[contract test coverage map](docs/contract-test-coverage-map.md).
 
 ---
 
@@ -331,6 +334,9 @@ Veritoken/
 | [docs/sdk-network-selection-matrix.md](docs/sdk-network-selection-matrix.md) | Testnet, mainnet, futurenet, and standalone settings with required environment variables |
 | [docs/sdk-support-escalation-template.md](docs/sdk-support-escalation-template.md) | SDK support escalation template: network, SDK and Stellar SDK versions, contract ID, transaction hash, and redacted request details |
 | [docs/incident-response.md](docs/incident-response.md) | Operational runbook: pause, key rotation, compromised verifier, upgrade |
+| [docs/docker-environment.md](docs/docker-environment.md) | Docker local stack guide: profile selection and data-reset instructions |
+| [docs/event-indexer-recovery.md](docs/event-indexer-recovery.md) | Event-indexer recovery checklist: replay, cursor reset, duplicate handling, RPC outage, and database consistency |
+| [docs/contract-test-coverage-map.md](docs/contract-test-coverage-map.md) | Map of public contract entry points and business scenarios to existing unit and integration tests |
 | [docs/kyc-approval-lifecycle.md](docs/kyc-approval-lifecycle.md) | Every KYC holder state, transition, and required role, cross-referenced to contract methods and tests |
 | [docs/kyc-jurisdiction-tier-guidance.md](docs/kyc-jurisdiction-tier-guidance.md) | How to use Basic / Accredited / Institutional tiers and jurisdiction codes, and how to declare supported jurisdictions |
 | [docs/kyc-expiry-reminder-checklist.md](docs/kyc-expiry-reminder-checklist.md) | Monitoring cadence and actions before, at, and after KYC approval expiry |
