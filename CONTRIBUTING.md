@@ -189,6 +189,13 @@ All incoming issues and pull requests must conform to the new template files. Se
 5. For shell script changes, syntax-check every changed script (see
    [Shell script checks](#shell-script-checks))
 6. Open a pull request against `main` with a clear description of what and why
+7. Post a smoke-test comment on the pull request listing the commands you ran,
+   your environment, and anything skipped, using the
+   [pull request smoke-test comment template](docs/pr-smoke-test-comment-template.md)
+
+If your change touches `.github/workflows/`, also follow the review checklist
+in [docs/github-actions-permissions.md](docs/github-actions-permissions.md#review-checklist-for-workflow-changes)
+and update its workflow inventory.
 
 ---
 

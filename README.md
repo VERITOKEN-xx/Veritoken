@@ -349,6 +349,9 @@ Veritoken/
 | [docs/community-showcase.md](docs/community-showcase.md) | Community integrations, extensions, and reference implementations built on Veritoken |
 | [docs/gas-report.md](docs/gas-report.md) | Baseline gas and performance measurements |
 | [docs/security-checklist.md](docs/security-checklist.md) | Security review checklist and hardening playbook |
+| [docs/github-actions-permissions.md](docs/github-actions-permissions.md) | Least-privilege `GITHUB_TOKEN` permissions, write scopes, and secrets for every GitHub Actions workflow |
+| [docs/pr-smoke-test-comment-template.md](docs/pr-smoke-test-comment-template.md) | Pull request comment template: commands run, environment used, and exceptions |
+| [docs/quarterly-repository-health-review.md](docs/quarterly-repository-health-review.md) | Quarterly review of stale docs, dependencies, test gaps, release notes, open risks, and owners |
 | [docs/carbon-credit-token.md](docs/carbon-credit-token.md) | Carbon-credit units, supply lifecycle, retirement semantics, and receipt lookup |
 | [sdk/README.md](sdk/README.md) | TypeScript SDK guide: getting started, multi-network configuration, per-contract reference, error/event handling, adding a new contract client, and the [SDK version compatibility table](sdk/README.md#version-compatibility) |
 
