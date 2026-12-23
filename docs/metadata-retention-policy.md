@@ -12,6 +12,11 @@ This policy covers all data persisted by:
 - **Frontend application** (local browser state, environment configuration)
 - **SDK** (client-side, no server-side persistence)
 
+It describes production and user-facing data only. Data that appears in the
+repository's test suites, fixtures, examples, and validation records is
+governed by [docs/test-data-privacy.md](test-data-privacy.md), which inherits
+this policy's definition of personal data.
+
 ---
 
 ## Data Categories and Retention

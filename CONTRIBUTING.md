@@ -74,6 +74,16 @@ is in the table below. Suite-specific setup lives in
 [tests/integration/README.md](tests/integration/README.md) and
 [tests/e2e/README.md](tests/e2e/README.md).
 
+#### Test-data privacy
+
+Every suite and fixture in this repository must use synthetic identities,
+addresses, and metadata — never secrets, real customer data, or personal/KYC
+data. The rules, the documented standalone-seed exception, and the
+pre-commit self-check commands live in
+[docs/test-data-privacy.md](docs/test-data-privacy.md); apply them to any
+change that touches a test, fixture, mock, snapshot, screenshot, or the
+validation evidence in your pull request.
+
 #### Local-only vs. networked workflows
 
 Some checks run entirely offline; others contact a local node, testnet, a
@@ -131,7 +141,7 @@ credentials or a funded account.
 | Frontend (all) | Unit | `frontend/` | `npm test` |
 | Frontend (one file) | Unit | `frontend/` | `npx vitest run src/lib/__tests__/drafts.test.ts` |
 | Integration fixtures (no network) | Unit | `tests/integration/` | `npm run test:unit` |
-| Lifecycle against local quickstart | Integration | `tests/integration/` | `npm run test:lifecycle` (requires `cargo build --release --target wasm32-unknown-unknown` and `docker compose up -d` first) |
+| Lifecycle against local quickstart | Integration | `tests/integration/` | `npm run test:lifecycle` (requires `cargo build --release --target wasm32v1-none` and `docker compose up -d` first) |
 | Browser end-to-end | Integration | `tests/e2e/` | `npm test` (requires Docker and built WASMs; see `tests/e2e/README.md`) |
 
 Install dependencies once with `npm install` from the repository root (covers
@@ -313,6 +323,7 @@ area.
 | Frontend env variables or setup | [CONTRIBUTING.md](CONTRIBUTING.md) (Frontend setup), [README.md](README.md) |
 | Deployment scripts or steps | [docs/deployment-automation.md](docs/deployment-automation.md), [docs/mainnet-deployment.md](docs/mainnet-deployment.md), [deployment/scripts/README.md](deployment/scripts/README.md) |
 | Test commands or test suites | [CONTRIBUTING.md](CONTRIBUTING.md) (Test commands by area), [tests/integration/README.md](tests/integration/README.md), [tests/e2e/README.md](tests/e2e/README.md) |
+| Test data, fixtures, mock responses, snapshots, or screenshots | [docs/test-data-privacy.md](docs/test-data-privacy.md) |
 | Security-sensitive logic (auth, transfers, storage) | [docs/security-checklist.md](docs/security-checklist.md) |
 | Common failures or fixes | [docs/troubleshooting.md](docs/troubleshooting.md) |
 

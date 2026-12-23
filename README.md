@@ -265,6 +265,7 @@ For a full reference of every public method, data structure, and error code acro
 - [x] Release automation and changelog generation — see [docs/release-process.md](docs/release-process.md)
 - [x] Secret-safe deployment documentation — see [docs/secret-safe-deployment.md](docs/secret-safe-deployment.md)
 - [x] Rollback and recovery guide — see [docs/rollback-and-recovery.md](docs/rollback-and-recovery.md)
+- [x] Test-data privacy rules for every suite — see [docs/test-data-privacy.md](docs/test-data-privacy.md)
 
 ---
 
@@ -294,6 +295,7 @@ Veritoken/
 │   ├── release-process.md      # Release and changelog process
 │   ├── rollback-and-recovery.md # Rollback procedures
 │   ├── secret-safe-deployment.md # Secret handling guidance
+│   ├── test-data-privacy.md     # Synthetic test-data rules for every suite
 │   ├── storage-patterns.md     # Storage tier reference
 │   ├── verifier-key-revocation.md # Safe verifier retirement and revocation
 │   ├── transfer-denial-troubleshooting.md # Deny reason → operator action matrix
@@ -349,9 +351,7 @@ Veritoken/
 | [docs/community-showcase.md](docs/community-showcase.md) | Community integrations, extensions, and reference implementations built on Veritoken |
 | [docs/gas-report.md](docs/gas-report.md) | Baseline gas and performance measurements |
 | [docs/security-checklist.md](docs/security-checklist.md) | Security review checklist and hardening playbook |
-| [docs/github-actions-permissions.md](docs/github-actions-permissions.md) | Least-privilege `GITHUB_TOKEN` permissions, write scopes, and secrets for every GitHub Actions workflow |
-| [docs/pr-smoke-test-comment-template.md](docs/pr-smoke-test-comment-template.md) | Pull request comment template: commands run, environment used, and exceptions |
-| [docs/quarterly-repository-health-review.md](docs/quarterly-repository-health-review.md) | Quarterly review of stale docs, dependencies, test gaps, release notes, open risks, and owners |
+| [docs/test-data-privacy.md](docs/test-data-privacy.md) | Privacy rules for test suites, fixtures, examples, screenshots, and validation evidence: synthetic identities and addresses only, with self-check commands and a documented standalone-seed exception |
 | [docs/carbon-credit-token.md](docs/carbon-credit-token.md) | Carbon-credit units, supply lifecycle, retirement semantics, and receipt lookup |
 | [sdk/README.md](sdk/README.md) | TypeScript SDK guide: getting started, multi-network configuration, per-contract reference, error/event handling, adding a new contract client, and the [SDK version compatibility table](sdk/README.md#version-compatibility) |
 
@@ -364,6 +364,8 @@ To report a vulnerability, please follow the [Security Policy](SECURITY.md). Do 
 For operational incidents — emergency pause, admin key rotation, compromised verifier, contract upgrade — follow the [Incident Response Runbook](docs/incident-response.md).
 
 For deployment secret handling and safe environment variable practices, see [docs/secret-safe-deployment.md](docs/secret-safe-deployment.md).
+
+For the privacy rules that govern test suites, fixtures, examples, screenshots, and validation evidence, see [docs/test-data-privacy.md](docs/test-data-privacy.md).
 
 For rollback and recovery procedures after a bad deployment or misconfiguration, see [docs/rollback-and-recovery.md](docs/rollback-and-recovery.md).
 
