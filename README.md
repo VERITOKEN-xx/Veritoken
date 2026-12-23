@@ -82,7 +82,7 @@ Before operating a live deployment, read the
 transfers, rotate admin keys, or recover from a compromised verifier if an
 incident occurs.
 
-**Prerequisites:** Rust, `wasm32v1-none` target (`rustup target add wasm32v1-none`), Stellar CLI, Node.js ≥ 20 (required by the frontend and workspace packages — if `node --version` reports an older release, see [Node.js version is too old](docs/troubleshooting.md#nodejs-version-is-too-old) for how to check and switch versions)
+**Prerequisites:** Rust, `wasm32v1-none` target (`rustup target add wasm32v1-none`), Stellar CLI, Node.js ≥ 20 (required by the frontend and workspace packages — if `node --version` reports an older release, see [Node.js version is too old](docs/troubleshooting.md#nodejs-version-is-too-old) for how to check and switch versions), Python 3 (`scripts/setup-local.sh` checks for `python3` and stops if it is missing). The Docker path below needs only Docker with Compose v2.
 
 ```bash
 # Clone
@@ -110,11 +110,18 @@ npm --workspace frontend run dev
 
 With `bash scripts/setup-local.sh --deploy`, contracts are deployed and verified
 and frontend contract IDs are written before setup completes. Your next command
-from the repository root is `npm --workspace frontend run dev`. If you choose a
+from the repository root is `npm --workspace frontend run dev`. The Vite dev
+server listens on http://localhost:5173 by default. If you choose a
 custom `--identity` or `--network`, use those same values for a later deployment.
 With `--docker`, the frontend starts automatically; setup does not deploy contracts,
 even if `--deploy` is also supplied. Follow the deployment steps in the
 [Docker environment guide](docs/docker-environment.md#building-and-deploying-contracts).
+
+The steps above were checked line by line against `scripts/setup-local.sh`,
+`package.json`, and `docker-compose.yml`. See the
+[README setup instructions audit](docs/readme-setup-audit.md) for the evidence
+and the open items. If a step fails, start from the
+[troubleshooting decision tree](docs/troubleshooting.md#decision-tree).
 
 For the full CLI reference (deploy, KYC, compliance, tests):
 
@@ -265,6 +272,7 @@ For a full reference of every public method, data structure, and error code acro
 - [x] Release automation and changelog generation — see [docs/release-process.md](docs/release-process.md)
 - [x] Secret-safe deployment documentation — see [docs/secret-safe-deployment.md](docs/secret-safe-deployment.md)
 - [x] Rollback and recovery guide — see [docs/rollback-and-recovery.md](docs/rollback-and-recovery.md)
+- [x] Test-data privacy rules for every suite — see [docs/test-data-privacy.md](docs/test-data-privacy.md)
 
 ---
 
@@ -294,8 +302,12 @@ Veritoken/
 │   ├── release-process.md      # Release and changelog process
 │   ├── rollback-and-recovery.md # Rollback procedures
 │   ├── secret-safe-deployment.md # Secret handling guidance
+│   ├── test-data-privacy.md     # Synthetic test-data rules for every suite
 │   ├── storage-patterns.md     # Storage tier reference
 │   ├── verifier-key-revocation.md # Safe verifier retirement and revocation
+│   ├── key-rotation-rehearsal.md # Admin and verifier key-rotation rehearsal
+│   ├── compromised-verifier-drill.md # Compromised-verifier response drill
+│   ├── incident-update-template.md # Customer-facing incident updates
 │   ├── transfer-denial-troubleshooting.md # Deny reason → operator action matrix
 │   └── incident-response.md   # Operational incident runbook
 ├── scripts/
@@ -331,6 +343,9 @@ Veritoken/
 | [docs/sdk-network-selection-matrix.md](docs/sdk-network-selection-matrix.md) | Testnet, mainnet, futurenet, and standalone settings with required environment variables |
 | [docs/sdk-support-escalation-template.md](docs/sdk-support-escalation-template.md) | SDK support escalation template: network, SDK and Stellar SDK versions, contract ID, transaction hash, and redacted request details |
 | [docs/incident-response.md](docs/incident-response.md) | Operational runbook: pause, key rotation, compromised verifier, upgrade |
+| [docs/key-rotation-rehearsal.md](docs/key-rotation-rehearsal.md) | Rehearsal of admin and verifier key rotation: preparation, rotation, verification, communication, and rollback |
+| [docs/compromised-verifier-drill.md](docs/compromised-verifier-drill.md) | Drill for a compromised KYC verifier: detection, revocation, holder impact, evidence preservation, and recovery verification |
+| [docs/incident-update-template.md](docs/incident-update-template.md) | Customer-facing incident update templates with deadlines for detection, containment, recovery, resolution, and follow-up |
 | [docs/kyc-approval-lifecycle.md](docs/kyc-approval-lifecycle.md) | Every KYC holder state, transition, and required role, cross-referenced to contract methods and tests |
 | [docs/kyc-jurisdiction-tier-guidance.md](docs/kyc-jurisdiction-tier-guidance.md) | How to use Basic / Accredited / Institutional tiers and jurisdiction codes, and how to declare supported jurisdictions |
 | [docs/kyc-expiry-reminder-checklist.md](docs/kyc-expiry-reminder-checklist.md) | Monitoring cadence and actions before, at, and after KYC approval expiry |
@@ -343,12 +358,14 @@ Veritoken/
 | [docs/invoice-settlement-evidence-expectations.md](docs/invoice-settlement-evidence-expectations.md) | Off-chain records required to support partial and full settlement entries: payment confirmation, reconciliation, redemption caps, batch settlement, and dust |
 | [docs/property-dividend-distribution-rehearsal-guide.md](docs/property-dividend-distribution-rehearsal-guide.md) | End-to-end rehearsal guide for a test distribution: preflight, snapshot, deposit, entitlement verification, holder claims, and reconciliation |
 | [docs/property-holder-export-reconciliation-checklist.md](docs/property-holder-export-reconciliation-checklist.md) | Repeatable process for comparing on-chain share balances and dividend entitlements with the off-chain dividend ledger |
-| [docs/glossary.md](docs/glossary.md) | Definitions of Veritoken terms: tiers, jurisdictions, verifiers, lockups, retirement receipts, dividend index |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Common problems and fixes for contributors and operators |
+| [docs/glossary.md](docs/glossary.md) | Definitions of Veritoken terms: tiers, jurisdictions, verifiers, lockups, retirement receipts, dividend index, plus a contract/SDK/frontend naming table and completeness review |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | Common problems and fixes for contributors and operators, with a decision tree grouped by toolchain, build, Docker, deployment, network, wallet, and runtime symptoms |
 | [docs/examples/](docs/examples/) | Language-specific integration examples (Python, JavaScript), including the secret-free [mainnet read-only setup example](docs/examples/README.md#mainnet-read-only-setup) |
 | [docs/community-showcase.md](docs/community-showcase.md) | Community integrations, extensions, and reference implementations built on Veritoken |
+| [docs/example-maturity-levels.md](docs/example-maturity-levels.md) | Demo, Prototype, Production-reviewed, and Archived statuses for examples and showcase entries |
 | [docs/gas-report.md](docs/gas-report.md) | Baseline gas and performance measurements |
 | [docs/security-checklist.md](docs/security-checklist.md) | Security review checklist and hardening playbook |
+| [docs/test-data-privacy.md](docs/test-data-privacy.md) | Privacy rules for test suites, fixtures, examples, screenshots, and validation evidence: synthetic identities and addresses only, with self-check commands and a documented standalone-seed exception |
 | [docs/carbon-credit-token.md](docs/carbon-credit-token.md) | Carbon-credit units, supply lifecycle, retirement semantics, and receipt lookup |
 | [sdk/README.md](sdk/README.md) | TypeScript SDK guide: getting started, multi-network configuration, per-contract reference, error/event handling, adding a new contract client, and the [versioning policy](sdk/VERSIONING.md) |
 | [docs/documentation-version-labels.md](docs/documentation-version-labels.md) | Contract, SDK, frontend, and network versions each guide applies to, with the current version baseline |
@@ -364,6 +381,8 @@ To report a vulnerability, please follow the [Security Policy](SECURITY.md). Do 
 For operational incidents — emergency pause, admin key rotation, compromised verifier, contract upgrade — follow the [Incident Response Runbook](docs/incident-response.md).
 
 For deployment secret handling and safe environment variable practices, see [docs/secret-safe-deployment.md](docs/secret-safe-deployment.md).
+
+For the privacy rules that govern test suites, fixtures, examples, screenshots, and validation evidence, see [docs/test-data-privacy.md](docs/test-data-privacy.md).
 
 For rollback and recovery procedures after a bad deployment or misconfiguration, see [docs/rollback-and-recovery.md](docs/rollback-and-recovery.md).
 
