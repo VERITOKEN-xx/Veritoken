@@ -60,6 +60,13 @@ descriptions across the API reference and source entry points, see the
 For admin confirmations, configuration import outcomes, marketplace risk hints,
 and status maintenance wording, see the [Frontend operations and review guide](docs/frontend-operations.md).
 
+### Operational playbooks and verification artifacts
+
+- [Mainnet canary deployment playbook](docs/mainnet-canary-playbook.md) — limited-scope activation, observation, signoff, and expansion or rollback.
+- [Post-deployment evidence package](docs/post-deployment-evidence-package.md) — manifest, artifact hashes, transaction IDs, health checks, screenshots, and reviewer signoff.
+- [SDK test coverage map](docs/sdk-test-coverage-map.md) — client construction, reads, writes, events, errors, networks, and packaging behavior.
+- [Browser end-to-end smoke checklist](docs/browser-e2e-smoke-checklist.md) — load, wallet mock, route navigation, form submission, confirmation, and status views.
+
 ### Compliance is enforced at the protocol level
 
 Every transfer on every asset token makes two cross-contract calls before any balance changes:
@@ -335,6 +342,10 @@ Veritoken/
 |---|---|
 | [docs/deployment-automation.md](docs/deployment-automation.md) | Resumable deployment, canonical manifests, and code/metadata verification |
 | [docs/mainnet-deployment.md](docs/mainnet-deployment.md) | Step-by-step mainnet deployment with production checklist |
+| [docs/mainnet-canary-playbook.md](docs/mainnet-canary-playbook.md) | Canary deployment playbook: limited-scope activation, observation, signoff, and expansion or rollback |
+| [docs/post-deployment-evidence-package.md](docs/post-deployment-evidence-package.md) | Post-deployment evidence package: manifest, artifact hashes, transaction IDs, health checks, screenshots, and reviewer signoff |
+| [docs/sdk-test-coverage-map.md](docs/sdk-test-coverage-map.md) | SDK test coverage map: client construction, reads, writes, events, errors, networks, and packaging behavior |
+| [docs/browser-e2e-smoke-checklist.md](docs/browser-e2e-smoke-checklist.md) | Browser end-to-end smoke checklist: load, wallet mock, route navigation, form submission, confirmation, and status views |
 | [docs/contract-initialization-prerequisites.md](docs/contract-initialization-prerequisites.md) | Every constructor and `initialize` parameter, and the one-time setup before an asset contract is usable |
 | [docs/role-separation.md](docs/role-separation.md) | How issuer, admin, compliance operator, KYC verifier, pauser, and upgrader map to on-chain authority, with separation recommendations |
 | [docs/invoice-lifecycle-validation-worksheet.md](docs/invoice-lifecycle-validation-worksheet.md) | Invoice state transitions and rejections, each tied to a unit test |
