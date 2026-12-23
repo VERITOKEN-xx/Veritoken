@@ -232,4 +232,4 @@ The release workflow lives at `.github/workflows/release.yml`. It:
 5. Extracts the changelog entry for the tagged version.
 6. Creates the GitHub release using `softprops/action-gh-release`.
 
-No secrets beyond the default `GITHUB_TOKEN` are required — the `contents: write` permission is granted in the workflow file.
+No secrets beyond the default `GITHUB_TOKEN` are required — the `contents: write` permission is granted in the workflow file. See [github-actions-permissions.md](github-actions-permissions.md) for the permissions every workflow uses.

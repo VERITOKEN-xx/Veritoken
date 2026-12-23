@@ -63,6 +63,32 @@ Every asset contract has an IPFS hash field for linking to legal documents. Off-
 
 ## How to contribute an example
 
+To list an external project, open an issue with the
+[Community Showcase Submission](../.github/ISSUE_TEMPLATE/community_showcase.md)
+template first. It collects the project name, links, network, asset type,
+compliance model, security caveats, and maintainer, which a maintainer reviews
+before the project is added to the table.
+
+### Intake review
+
+Before adding a row to [Featured Integrations](#featured-integrations), a
+maintainer checks the submission issue:
+
+- [ ] Every field in the template is filled in, or marked as not applicable.
+- [ ] The repository or demo link is public and loads.
+- [ ] The network, asset type, and compliance model match what the project's
+      own documentation says.
+- [ ] Security caveats are stated, including audit status and whether
+      Veritoken contracts were modified.
+- [ ] The issue contains no secrets, private keys, or personal/KYC data.
+- [ ] A maintainer GitHub handle is given for follow-up.
+
+A listing is not an audit or endorsement. Maintainers may decline or remove
+a listing, for example if the links stop working or a security issue is
+reported.
+
+### Adding an example to this repository
+
 1. **Fork** the repository and add your example under `docs/examples/` (scripts, client code) or `contracts/` (new asset types).
 2. **Add a row** to the Featured Integrations table above with a short description, a [maturity status](example-maturity-levels.md), and a link to your public repository or live demo. Choose the highest status whose checklist you meet, and include its evidence in the pull request; if unsure, use **Demo**.
 3. **Open a pull request** against `main`. Maintainers will review and merge contributions that are working, documented, and relevant to the Stellar/Veritoken ecosystem.
