@@ -11,6 +11,8 @@ For the versioning policy that governs when each version number is bumped, see t
 ## [Unreleased]
 
 ### Added
+- `docs/test-data-privacy.md` — canonical privacy rules for every test suite, fixture, mock, screenshot, and validation record: synthetic identities and addresses only (deterministic `veritoken-fixture:` / `veritoken-e2e:` keypair derivation), no secrets or personal/KYC/customer data, no real network identifiers, a documented exception for the standalone quickstart admin seed, a pre-review checklist, `git grep` self-check commands, a suite-by-suite reference table, and recorded assumptions with validation evidence. Referenced from `README.md`, `CONTRIBUTING.md`, `tests/integration/README.md`, `tests/e2e/README.md`, `docs/metadata-retention-policy.md`, and `docs/sdk-fixture-refresh-checklist.md`, whose duplicated synthetic-value rules now defer to it.
+- `tests/integration/fixtures/fixture-plans.ts` — the property fixture's street address is now a clearly fictional place (`100 Synthetic Way, Example City, EX`) instead of naming a real location, matching the test-data privacy rules; no test asserts the previous string.
 - `docs/invoice-metadata-quality-checklist.md` — field-by-field checklist for `InvoiceMeta` before `create_invoice` or `update_meta`. Covers minimum documentary, due-date, face-value, discount, and anchor metadata standards derived from `validate_invoice_meta`, `validate_webhook`, and `do_create_invoice` in `contracts/invoice-token/src/lib.rs`. Includes a pre-creation review record and cross-references to the lifecycle worksheet and API reference.
 - `docs/invoice-settlement-evidence-expectations.md` — describes which off-chain records support partial and final settlement entries in the `invoice-token` contract. Covers full settlement, partial settlement, batch settlement, redemption cap arithmetic, the `RedemptionDust` conservation identity, and lifecycle-pause checks. Includes a settlement confirmation record and post-call verification commands.
 - `docs/property-dividend-distribution-rehearsal-guide.md` — end-to-end rehearsal guide for a test dividend distribution on the `property-token` contract. Lists preflight, snapshot, deposit, entitlement verification, holder claim, and reconciliation steps. Includes a sign-off record and a common failure modes table.
@@ -62,6 +64,7 @@ For the versioning policy that governs when each version number is bumped, see t
 - `docs/incident-response.md` §3 now removes a compromised verifier before revoking its approvals, so the key cannot approve new addresses in between
 - `docs/contract-api-reference.md` denial precedence now matches `evaluate_transfer_inner`: amount cap, holding periods, and holder cap are checked before tier policy and risk score
 - `docs/troubleshooting.md` `approve-kyc.sh` example passed `<VERIFIER_IDENTITY> <HOLDER_ADDRESS>`; corrected to the script's `<subject> <tier> <expiry> <jurisdiction>`, and fixed broken error-table anchors
+- `CONTRIBUTING.md`'s lifecycle command row and the build step in `tests/integration/README.md` said `cargo build --release --target wasm32-unknown-unknown`; corrected to `wasm32v1-none`, the target the fixture runner (`WASM_DIR = target/wasm32v1-none/release`) and CI actually use
 
 ---
 
