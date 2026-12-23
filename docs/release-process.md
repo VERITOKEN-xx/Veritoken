@@ -57,6 +57,8 @@ Breaking changes (major bumps) must be discussed in an issue before implementati
 
 Open `CHANGELOG.md` and confirm the `[Unreleased]` section contains entries for all changes since the last release. The script will error if it is empty.
 
+Also update the version baseline and any affected rows in [documentation-version-labels.md](documentation-version-labels.md), and run the [documentation link-maintenance procedure](documentation-link-maintenance.md).
+
 ### 2. Confirm the working tree is clean and tests pass
 
 ```bash

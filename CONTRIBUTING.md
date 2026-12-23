@@ -271,6 +271,10 @@ this procedure (no extra tools required).
 Only check the links in pages you touched. Do not fix unrelated broken links
 in the same pull request unless you were asked to.
 
+For a repository-wide sweep (all Markdown files, heading anchors, and stale
+links), follow the
+[documentation link-maintenance procedure](docs/documentation-link-maintenance.md).
+
 ## Contract Size Budget
 
 Every contract in this repository has a documented maximum WASM binary size.
@@ -319,6 +323,7 @@ area.
 | Test data, fixtures, mock responses, snapshots, or screenshots | [docs/test-data-privacy.md](docs/test-data-privacy.md) |
 | Security-sensitive logic (auth, transfers, storage) | [docs/security-checklist.md](docs/security-checklist.md) |
 | Common failures or fixes | [docs/troubleshooting.md](docs/troubleshooting.md) |
+| Contract, SDK, or frontend version; a guide's target networks; adding a guide | [docs/documentation-version-labels.md](docs/documentation-version-labels.md) |
 
 Update only the rows that your change affects.
 

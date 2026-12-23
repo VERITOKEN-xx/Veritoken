@@ -367,7 +367,10 @@ Veritoken/
 | [docs/security-checklist.md](docs/security-checklist.md) | Security review checklist and hardening playbook |
 | [docs/test-data-privacy.md](docs/test-data-privacy.md) | Privacy rules for test suites, fixtures, examples, screenshots, and validation evidence: synthetic identities and addresses only, with self-check commands and a documented standalone-seed exception |
 | [docs/carbon-credit-token.md](docs/carbon-credit-token.md) | Carbon-credit units, supply lifecycle, retirement semantics, and receipt lookup |
-| [sdk/README.md](sdk/README.md) | TypeScript SDK guide: getting started, multi-network configuration, per-contract reference, error/event handling, adding a new contract client, and the [SDK version compatibility table](sdk/README.md#version-compatibility) |
+| [sdk/README.md](sdk/README.md) | TypeScript SDK guide: getting started, multi-network configuration, per-contract reference, error/event handling, adding a new contract client, and the [versioning policy](sdk/VERSIONING.md) |
+| [docs/documentation-version-labels.md](docs/documentation-version-labels.md) | Contract, SDK, frontend, and network versions each guide applies to, with the current version baseline |
+| [docs/documentation-link-maintenance.md](docs/documentation-link-maintenance.md) | Repeatable procedure for finding broken, missing-anchor, and stale repository-relative links |
+| [docs/bug-reproduction-checklist.md](docs/bug-reproduction-checklist.md) | What a bug report needs: versions, network, contract IDs, wallet, browser, logs, and redaction |
 
 ---
 
