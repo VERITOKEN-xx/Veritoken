@@ -277,7 +277,7 @@ container:
 Check `docker compose logs stellar`. The quickstart image requires a healthy Docker networking environment. If port 8000 is already in use, change the host port in `docker-compose.yml`.
 
 **`contracts` container fails `cargo check`**
-The Rust source has a compile error. Run `docker compose exec contracts bash` and `cargo check --target wasm32-unknown-unknown` to see the full error.
+The Rust source has a compile error. Run `docker compose exec contracts bash` and `cargo check --target wasm32v1-none` to see the full error.
 
 **Frontend shows blank contract IDs**
 Run `bash scripts/deploy.sh` inside the contracts container first to populate `frontend/.env`.

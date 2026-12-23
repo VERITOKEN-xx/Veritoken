@@ -82,7 +82,7 @@ Before operating a live deployment, read the
 transfers, rotate admin keys, or recover from a compromised verifier if an
 incident occurs.
 
-**Prerequisites:** Rust, `wasm32v1-none` target (`rustup target add wasm32v1-none`), Stellar CLI, Node.js ≥ 20 (required by the frontend and workspace packages — if `node --version` reports an older release, see [Node.js version is too old](docs/troubleshooting.md#nodejs-version-is-too-old) for how to check and switch versions)
+**Prerequisites:** Rust, `wasm32v1-none` target (`rustup target add wasm32v1-none`), Stellar CLI, Node.js ≥ 20 (required by the frontend and workspace packages — if `node --version` reports an older release, see [Node.js version is too old](docs/troubleshooting.md#nodejs-version-is-too-old) for how to check and switch versions), Python 3 (`scripts/setup-local.sh` checks for `python3` and stops if it is missing). The Docker path below needs only Docker with Compose v2.
 
 ```bash
 # Clone
@@ -110,11 +110,18 @@ npm --workspace frontend run dev
 
 With `bash scripts/setup-local.sh --deploy`, contracts are deployed and verified
 and frontend contract IDs are written before setup completes. Your next command
-from the repository root is `npm --workspace frontend run dev`. If you choose a
+from the repository root is `npm --workspace frontend run dev`. The Vite dev
+server listens on http://localhost:5173 by default. If you choose a
 custom `--identity` or `--network`, use those same values for a later deployment.
 With `--docker`, the frontend starts automatically; setup does not deploy contracts,
 even if `--deploy` is also supplied. Follow the deployment steps in the
 [Docker environment guide](docs/docker-environment.md#building-and-deploying-contracts).
+
+The steps above were checked line by line against `scripts/setup-local.sh`,
+`package.json`, and `docker-compose.yml`. See the
+[README setup instructions audit](docs/readme-setup-audit.md) for the evidence
+and the open items. If a step fails, start from the
+[troubleshooting decision tree](docs/troubleshooting.md#decision-tree).
 
 For the full CLI reference (deploy, KYC, compliance, tests):
 
@@ -351,8 +358,8 @@ Veritoken/
 | [docs/invoice-settlement-evidence-expectations.md](docs/invoice-settlement-evidence-expectations.md) | Off-chain records required to support partial and full settlement entries: payment confirmation, reconciliation, redemption caps, batch settlement, and dust |
 | [docs/property-dividend-distribution-rehearsal-guide.md](docs/property-dividend-distribution-rehearsal-guide.md) | End-to-end rehearsal guide for a test distribution: preflight, snapshot, deposit, entitlement verification, holder claims, and reconciliation |
 | [docs/property-holder-export-reconciliation-checklist.md](docs/property-holder-export-reconciliation-checklist.md) | Repeatable process for comparing on-chain share balances and dividend entitlements with the off-chain dividend ledger |
-| [docs/glossary.md](docs/glossary.md) | Definitions of Veritoken terms: tiers, jurisdictions, verifiers, lockups, retirement receipts, dividend index |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Common problems and fixes for contributors and operators |
+| [docs/glossary.md](docs/glossary.md) | Definitions of Veritoken terms: tiers, jurisdictions, verifiers, lockups, retirement receipts, dividend index, plus a contract/SDK/frontend naming table and completeness review |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | Common problems and fixes for contributors and operators, with a decision tree grouped by toolchain, build, Docker, deployment, network, wallet, and runtime symptoms |
 | [docs/examples/](docs/examples/) | Language-specific integration examples (Python, JavaScript), including the secret-free [mainnet read-only setup example](docs/examples/README.md#mainnet-read-only-setup) |
 | [docs/community-showcase.md](docs/community-showcase.md) | Community integrations, extensions, and reference implementations built on Veritoken |
 | [docs/example-maturity-levels.md](docs/example-maturity-levels.md) | Demo, Prototype, Production-reviewed, and Archived statuses for examples and showcase entries |
