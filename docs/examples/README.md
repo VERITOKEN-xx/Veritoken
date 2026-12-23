@@ -27,6 +27,10 @@ writes; the examples below follow the same pattern in each language.
 
 ## Available examples
 
+Each example has a maturity status (Demo, Prototype, Production-reviewed, or
+Archived). See [Example Project Maturity Levels](../example-maturity-levels.md#current-classification)
+for the current status of every file here and what each status means.
+
 | File | Language | Runtime |
 |---|---|---|
 | [`carbon_receipt.py`](carbon_receipt.py) | Python 3.10+ | `python docs/examples/carbon_receipt.py 0` (repository root) |
