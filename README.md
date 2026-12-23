@@ -336,6 +336,7 @@ Veritoken/
 | [docs/role-separation.md](docs/role-separation.md) | How issuer, admin, compliance operator, KYC verifier, pauser, and upgrader map to on-chain authority, with separation recommendations |
 | [docs/invoice-lifecycle-validation-worksheet.md](docs/invoice-lifecycle-validation-worksheet.md) | Invoice state transitions and rejections, each tied to a unit test |
 | [docs/event-name-review.md](docs/event-name-review.md) | Inventory of every contract event, and where the SDK and indexer names drift from it |
+| [docs/database-migration-rehearsal-guide.md](docs/database-migration-rehearsal-guide.md) | Rehearsal procedure for event indexer schema changes: backup, dry run, migration, verification, and rollback |
 | [docs/storage-patterns.md](docs/storage-patterns.md) | Storage tier rationale and TTL bump map for every `DataKey` |
 | [docs/storage-ttl-maintenance-schedule.md](docs/storage-ttl-maintenance-schedule.md) | Recurring maintenance and spot-check schedule for storage tiers and TTLs |
 | [docs/public-api-naming-audit.md](docs/public-api-naming-audit.md) | Naming consistency review of contract methods, parameters, and return descriptions |
