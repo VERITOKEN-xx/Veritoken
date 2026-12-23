@@ -13,7 +13,9 @@ The [Incident Response Runbook §3](incident-response.md#3-compromised-verifier-
 links here for the detailed revocation steps. To decide *whether* a verifier
 should be retired, use the
 [Verifier Roster Review](kyc-verifier-roster-review.md); for every KYC state
-and transition, see the [Approval Lifecycle](kyc-approval-lifecycle.md).
+and transition, see the [Approval Lifecycle](kyc-approval-lifecycle.md). To
+practice part B on a test network, use the
+[Compromised-Verifier Response Drill](compromised-verifier-drill.md).
 
 > **Compliance note.** Whether a holder approved by a retired or compromised
 > verifier may keep trading, or must be re-verified, is a compliance decision.
