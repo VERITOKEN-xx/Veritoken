@@ -69,19 +69,19 @@ These are the source-of-truth fixture files. Update them in place; do not duplic
 
 ### 3.5 Review for consistency
 
-1. Cross-check fixture values against the contract source of truth (contract IDL, contract source, or deployment record). Resolve mismatches at the source of truth rather than patching fixtures to hide them.
-2. Confirm naming matches the contract (method names, event topics, error codes, storage keys) — no renamed aliases left behind.
-3. Confirm no fixture contains real secrets, private keys, seed phrases, real identities, or personal/KYC data.
+3. Cross-check fixture values against the contract source of truth (contract IDL, contract source, or deployment record). Resolve mismatches at the source of truth rather than patching fixtures to hide them. Also confirm naming matches the contract (method names, event topics, error codes, storage keys) — no renamed aliases left behind.
+4. Confirm the refresh satisfies [docs/test-data-privacy.md](./test-data-privacy.md): every new address, ID, sequence, and metadata string is synthetic or redacted, and its self-check commands produce only the documented findings.
 
 ---
 
 ## 4. Synthetic and redacted value rules
 
-- Use **synthetic** contract IDs, addresses, and ledger sequences in fixtures. Do not copy production or mainnet values.
-- Never include private keys, seed phrases, API keys, or credentials in fixtures, test output, or validation evidence.
-- Do not include real identities, personal data, or KYC data. Use placeholder values (e.g., `G...` synthetic public keys, `test-contract-1` aliases).
-- If a fixture must reference a real testnet contract, record the network and deployment date in a comment, and confirm the value is not sensitive.
-- Redact any value that cannot be confirmed synthetic before committing.
+The canonical test-data privacy rules — synthetic identities and addresses,
+secret and PII prohibitions, the documented standalone-seed exception, and
+the `git grep` self-check commands — live in
+[docs/test-data-privacy.md](./test-data-privacy.md). Apply them to every
+fixture refresh covered by this checklist; Section 6's "synthetic value
+confirmation" item is satisfied by running that document's self-check.
 
 ---
 

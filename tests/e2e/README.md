@@ -84,6 +84,12 @@ budget many times over. Instead:
   `fixtures/accounts.ts`'s per-spec labels) for anything address-scoped —
   KYC records, token balances, blocklist entries — so no spec's outcome
   depends on another spec's side effects.
+- All wallet identities, contract IDs, and metadata strings in this suite are
+  synthetic, following the repository-wide rules in
+  [docs/test-data-privacy.md](../../docs/test-data-privacy.md). That includes
+  the committed screenshot baselines under `__screenshots__/`: generate them
+  against the synthetic local deployment only, and never capture a screen
+  showing real wallet or customer data.
 - Two actions mutate genuinely global contract state and are each touched by
   exactly one spec: `invoice-lifecycle.spec.ts` is the only spec that calls
   `settle()` (the single deployed invoice's settlement flag has no
