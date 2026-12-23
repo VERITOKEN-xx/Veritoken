@@ -155,7 +155,7 @@ docker compose --env-file .env.docker up --build
 bash scripts/docker-health.sh        # confirm the stack is ready
 ```
 
-See [docs/docker-environment.md](docs/docker-environment.md) for full instructions.
+See [docs/docker-environment.md](docs/docker-environment.md) for full instructions, including the [Docker profile selection guide](docs/docker-environment.md#profile-selection) (standalone, indexer, frontend, and combined stack profiles with resource needs) and the [Docker data-reset instructions](docs/docker-environment.md#resetting-data) (which volumes, containers, identities, and manifests are removed or retained).
 
 ### Build contracts only
 
@@ -193,7 +193,10 @@ IDs. Use `scripts/verify-deployment.sh` to check a real deployment. The crate
 has no `testutils` feature, so do not add `--features testutils` to this
 command. The broad command above already includes these tests. Per-crate
 commands are listed in
-[CONTRIBUTING.md](CONTRIBUTING.md#full-command-reference).
+[CONTRIBUTING.md](CONTRIBUTING.md#full-command-reference). For a map of
+public contract entry points and business scenarios to the existing unit and
+integration tests, see the
+[contract test coverage map](docs/contract-test-coverage-map.md).
 
 ---
 
