@@ -10,3 +10,4 @@
 - [ ] Testing status (all tests pass)
 - [ ] Documentation status (updated if necessary; see the [documentation checklist](../CONTRIBUTING.md#documentation-maintenance-checklist))
 - [ ] Code style (rustfmt and clippy)
+- [ ] Smoke-test comment posted (see the [smoke-test comment template](../docs/pr-smoke-test-comment-template.md))

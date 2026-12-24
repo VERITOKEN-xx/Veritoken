@@ -9,6 +9,8 @@ concrete fix.
 
 ## Table of Contents
 
+- [Decision tree](#decision-tree) — start here if you are not sure which section applies
+
 1. [Environment Setup](#1-environment-setup)
 2. [Rust and Cargo](#2-rust-and-cargo)
 3. [Contract Build and WASM](#3-contract-build-and-wasm)
@@ -20,6 +22,119 @@ concrete fix.
 9. [CI Failures](#9-ci-failures)
 10. [Client Factory Troubleshooting](#10-client-factory-troubleshooting)
 11. [Contract-ID Rotation](#11-contract-id-rotation)
+
+---
+
+## Decision tree
+
+Use this tree to find the right entry before reading a whole section. Answer
+the first question that matches what you see, then follow the table for that
+group. Each row links to an existing entry; this tree does not add new fixes.
+
+### Step 1 — Where did the failure appear?
+
+```text
+Where did it fail?
+├── Before any Veritoken command ran (tool missing, wrong version) ──► A. Toolchain
+├── cargo build / cargo test / clippy / fmt ─────────────────────────► B. Build
+├── docker compose / docker-health.sh / a container ─────────────────► C. Docker
+├── scripts/deploy.sh, stellar keys, Friendbot ──────────────────────► D. Deployment
+├── RPC timeout, CORS, wrong passphrase, wrong contract IDs ─────────► E. Network
+├── Freighter, signing, "wallet not connected" ──────────────────────► F. Wallet
+├── A deployed contract call returned an error ──────────────────────► G. Runtime
+└── Only in CI, passes locally ──────────────────────────────────────► Section 9
+```
+
+If two groups seem to match, pick the earliest one in the list. A toolchain
+problem often shows up later as a build error, and a network problem often
+shows up later as a deployment error.
+
+### A. Toolchain
+
+| Symptom | Go to |
+| --- | --- |
+| `can't find crate for core` or target not installed | [Missing `wasm32v1-none` target](#missing-wasm32v1-none-target) |
+| Docs or scripts mention `wasm32-unknown-unknown` | [WASM target name mismatch](#wasm-target-name-mismatch-wasm32v1-none-vs-wasm32-unknown-unknown) |
+| Compiler version errors | [Wrong Rust toolchain version](#wrong-rust-toolchain-version) |
+| `stellar: command not found` | [Stellar CLI not found](#stellar-cli-not-found) |
+| `node --version` below 20, or syntax errors from npm packages | [Node.js version is too old](#nodejs-version-is-too-old) |
+| `setup-local.sh` stops with "Python 3 not found" | Install Python 3; see [README — Quick Start](../README.md#quick-start) prerequisites |
+
+### B. Build
+
+| Symptom | Go to |
+| --- | --- |
+| `cargo check` passes but `cargo test` panics | [`cargo check` succeeds but `cargo test` panics](#cargo-check-succeeds-but-cargo-test-panics) |
+| Clippy warnings fail the build | [Clippy warnings treated as errors](#clippy-warnings-treated-as-errors) |
+| `cargo fmt` reports a diff | [`cargo fmt` diff in CI](#cargo-fmt-diff-in-ci) |
+| WASM is larger than the budget | [WASM binary exceeds the size limit](#wasm-binary-exceeds-the-size-limit) and [contract-size-budget.md](contract-size-budget.md) |
+| `std` symbol errors when targeting WASM | [`wasm32` build fails with `std` symbol errors](#wasm32-build-fails-with-std-symbol-errors) |
+| Build succeeds but no `.wasm` file | [Build succeeds but WASM output is missing](#build-succeeds-but-wasm-output-is-missing) |
+| `Cannot find module '@stellar/stellar-sdk'` | [`Cannot find module '@stellar/stellar-sdk'`](#cannot-find-module-stellarstellar-sdk) |
+| SDK and frontend disagree on a dependency version | [Peer dependency mismatches](#peer-dependency-mismatches) |
+
+### C. Docker
+
+| Symptom | Go to |
+| --- | --- |
+| `stellar` container exits immediately, or port `8000` in use | [docker-environment.md — Troubleshooting](docker-environment.md#troubleshooting) |
+| `contracts` container fails `cargo check` | [docker-environment.md — Troubleshooting](docker-environment.md#troubleshooting), then group B |
+| `scripts/docker-health.sh` reports a service unhealthy | [docker-environment.md — Health Check](docker-environment.md#health-check) |
+| Frontend in Docker shows blank contract IDs | [docker-environment.md — Building and Deploying Contracts](docker-environment.md#building-and-deploying-contracts) |
+| Permission errors on mounted volumes (Linux) | [docker-environment.md — Troubleshooting](docker-environment.md#troubleshooting) |
+
+### D. Deployment
+
+| Symptom | Go to |
+| --- | --- |
+| `deploy.sh` reports `identity not found` | [`deploy.sh` fails with `identity not found`](#deploysh-fails-with-identity-not-found) |
+| `stellar keys address` prints nothing | [`stellar keys address` returns nothing](#stellar-keys-address-returns-nothing) |
+| Friendbot returns status `400` | [Friendbot returns `{"status": 400}`](#friendbot-returns-status-400) |
+| `InsufficientFunds` during deploy | [`stellar contract deploy` returns `InsufficientFunds`](#stellar-contract-deploy-returns-insufficientfunds) |
+| Deploy times out or returns `TxTooLate` | [`contract deploy` times out or returns `TxTooLate`](#contract-deploy-times-out-or-returns-txtoolate) |
+| `deploy.sh` stopped part-way | [`deploy.sh` stops after an upload, deployment, or initializer](#deploysh-stops-after-an-upload-deployment-or-initializer) and [deployment-automation.md](deployment-automation.md) |
+| Constructor rejects `--admin` | [Section 4 — Stellar CLI and Deployment](#4-stellar-cli-and-deployment) |
+
+### E. Network
+
+| Symptom | Go to |
+| --- | --- |
+| Browser shows CORS errors against the RPC | [CORS errors when querying the Stellar RPC](#cors-errors-when-querying-the-stellar-rpc) |
+| Calls reach the wrong network, or the passphrase does not match | [Wrong network](#wrong-network) and [network-mismatch-warning.md](network-mismatch-warning.md) |
+| Client factory reports missing contract IDs | [Missing contract IDs](#missing-contract-ids) |
+| Clients still use old contract IDs after a redeploy | [Stale clients](#stale-clients) and [Section 11 — Contract-ID Rotation](#11-contract-id-rotation) |
+| `VITE_*` values are `undefined` in the browser | [`VITE_*` env var is `undefined` in the browser](#vite_-env-var-is-undefined-in-the-browser) and [`.env` variables are missing or undefined at runtime](#env-variables-are-missing-or-undefined-at-runtime) |
+
+### F. Wallet
+
+| Symptom | Go to |
+| --- | --- |
+| Freighter is not detected | [Freighter wallet not detected](#freighter-wallet-not-detected) |
+| Wallet connects but transactions do not sign | [Wallet connected but transactions do not sign](#wallet-connected-but-transactions-do-not-sign) |
+| Unclear wallet status text in the UI | [wallet-disconnected-messaging.md](wallet-disconnected-messaging.md) |
+| Wallet is on a different network from the app | [network-mismatch-warning.md](network-mismatch-warning.md) |
+
+### G. Runtime (deployed contracts)
+
+| Symptom | Go to |
+| --- | --- |
+| `Error(Contract, #N)` and you do not know what `N` means | [Section 7 — Reading Contract Error Messages](#7-reading-contract-error-messages) and [contract-error-catalog.md](contract-error-catalog.md) |
+| `KycNotApproved` on `transfer` | [`KycNotApproved` (error code 2) on `transfer`](#kycnotapproved-error-code-2-on-transfer) |
+| `TransferBlocked` on `transfer` | [`TransferBlocked` (error code 3) on `transfer`](#transferblocked-error-code-3-on-transfer) and [transfer-denial-troubleshooting.md](transfer-denial-troubleshooting.md) |
+| `NotVerifier` when calling `approve` | [`NotVerifier` (error code 2 on KYC registry) when calling `approve`](#notverifier-error-code-2-on-kyc-registry-when-calling-approve) |
+| `NoRecord` when reading KYC status | [`NoRecord` when reading KYC status](#norecord-when-reading-kyc-status) |
+| Every transfer is denied at once | Check whether the compliance engine is paused; see [emergency-pause-drill.md](emergency-pause-drill.md) |
+| Suspected key compromise or active exploit | Stop troubleshooting and follow [incident-response.md](incident-response.md) and the [Security Policy](../SECURITY.md) |
+
+### Assumptions and limits
+
+- The tree routes to entries that already exist in this guide or in the linked
+  documents. It was checked by reading the headings and anchors of each target;
+  no command was run.
+- Anchors follow GitHub's heading-slug rules. If you rename a heading in this
+  file, update the matching row above.
+- Network-dependent fixes (Friendbot, RPC, Freighter) are not verified by this
+  tree; follow each linked entry for its own validation steps.
 
 ---
 

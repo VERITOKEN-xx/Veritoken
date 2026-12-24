@@ -559,6 +559,11 @@ accepting a deployment. Field names below match
 `deployment/scripts/verify-manifest.ts` and the fixture tests under
 `scripts/deployment/tests`.
 
+The manifest is one input to the post-deployment evidence package; see
+[docs/post-deployment-evidence-package.md](post-deployment-evidence-package.md)
+for the full list of artifacts, hashes, transaction IDs, health checks, and
+reviewer signoff required before a deployment is considered complete.
+
 Required top-level fields:
 
 - `schema_version` — must equal `1`;
@@ -732,6 +737,12 @@ counts are placeholders, not values from a real deployment:
 Hand over contract IDs only when `status` is `passed` and `summary.failed` is
 `0`. A failed check carries a `detail` field where available; fix the cause and
 re-run `verify` rather than redeploying blindly.
+
+For a limited-scope mainnet rollout, follow the
+[canary deployment playbook](mainnet-canary-playbook.md) for activation,
+observation, signoff, and expansion or rollback, and assemble the
+[post-deployment evidence package](post-deployment-evidence-package.md) from
+the passing verification report and manifest.
 
 ## Environment variables
 

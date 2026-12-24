@@ -21,7 +21,7 @@ For the live lifecycle suite, first build the contracts and start quickstart:
 
 ```bash
 # From the repository root
-cargo build --release --target wasm32-unknown-unknown
+cargo build --release --target wasm32v1-none
 docker compose up -d
 
 # From tests/integration
@@ -30,6 +30,14 @@ npm run test:lifecycle
 
 `STELLAR_RPC_URL`, `STELLAR_POLL_INTERVAL_MS`, and
 `STELLAR_TRANSACTION_TIMEOUT_MS` can override the local defaults.
+
+## Test-data privacy
+
+Fixture accounts, constructor metadata, and mock responses in this suite
+must stay synthetic. The accounts are derived deterministically from labels
+(`veritoken-fixture:<label>`), except for the documented standalone
+quickstart admin seed. Follow [docs/test-data-privacy.md](../../docs/test-data-privacy.md)
+for the full rules and the pre-commit self-check commands.
 
 ## Add a fixture
 

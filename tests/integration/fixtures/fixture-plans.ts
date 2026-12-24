@@ -328,7 +328,7 @@ const propertyStep = {
     contractAddress(context.contract("kyc")),
     contractAddress(context.contract("compliance")),
     propertyMeta({
-      address: "1 Market St, San Francisco, CA",
+      address: "100 Synthetic Way, Example City, EX",
       ipfsTitleHash: "",
       jurisdiction: "US",
       kycTierRequired: 0,

@@ -57,6 +57,8 @@ Breaking changes (major bumps) must be discussed in an issue before implementati
 
 Open `CHANGELOG.md` and confirm the `[Unreleased]` section contains entries for all changes since the last release. The script will error if it is empty.
 
+Also update the version baseline and any affected rows in [documentation-version-labels.md](documentation-version-labels.md), and run the [documentation link-maintenance procedure](documentation-link-maintenance.md).
+
 ### 2. Confirm the working tree is clean and tests pass
 
 ```bash
@@ -230,4 +232,4 @@ The release workflow lives at `.github/workflows/release.yml`. It:
 5. Extracts the changelog entry for the tagged version.
 6. Creates the GitHub release using `softprops/action-gh-release`.
 
-No secrets beyond the default `GITHUB_TOKEN` are required — the `contents: write` permission is granted in the workflow file.
+No secrets beyond the default `GITHUB_TOKEN` are required — the `contents: write` permission is granted in the workflow file. See [github-actions-permissions.md](github-actions-permissions.md) for the permissions every workflow uses.
