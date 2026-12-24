@@ -60,6 +60,13 @@ descriptions across the API reference and source entry points, see the
 For admin confirmations, configuration import outcomes, marketplace risk hints,
 and status maintenance wording, see the [Frontend operations and review guide](docs/frontend-operations.md).
 
+### Operational playbooks and verification artifacts
+
+- [Mainnet canary deployment playbook](docs/mainnet-canary-playbook.md) — limited-scope activation, observation, signoff, and expansion or rollback.
+- [Post-deployment evidence package](docs/post-deployment-evidence-package.md) — manifest, artifact hashes, transaction IDs, health checks, screenshots, and reviewer signoff.
+- [SDK test coverage map](docs/sdk-test-coverage-map.md) — client construction, reads, writes, events, errors, networks, and packaging behavior.
+- [Browser end-to-end smoke checklist](docs/browser-e2e-smoke-checklist.md) — load, wallet mock, route navigation, form submission, confirmation, and status views.
+
 ### Compliance is enforced at the protocol level
 
 Every transfer on every asset token makes two cross-contract calls before any balance changes:
@@ -82,7 +89,7 @@ Before operating a live deployment, read the
 transfers, rotate admin keys, or recover from a compromised verifier if an
 incident occurs.
 
-**Prerequisites:** Rust, `wasm32v1-none` target (`rustup target add wasm32v1-none`), Stellar CLI, Node.js ≥ 20 (required by the frontend and workspace packages — if `node --version` reports an older release, see [Node.js version is too old](docs/troubleshooting.md#nodejs-version-is-too-old) for how to check and switch versions)
+**Prerequisites:** Rust, `wasm32v1-none` target (`rustup target add wasm32v1-none`), Stellar CLI, Node.js ≥ 20 (required by the frontend and workspace packages — if `node --version` reports an older release, see [Node.js version is too old](docs/troubleshooting.md#nodejs-version-is-too-old) for how to check and switch versions), Python 3 (`scripts/setup-local.sh` checks for `python3` and stops if it is missing). The Docker path below needs only Docker with Compose v2.
 
 ```bash
 # Clone
@@ -110,11 +117,18 @@ npm --workspace frontend run dev
 
 With `bash scripts/setup-local.sh --deploy`, contracts are deployed and verified
 and frontend contract IDs are written before setup completes. Your next command
-from the repository root is `npm --workspace frontend run dev`. If you choose a
+from the repository root is `npm --workspace frontend run dev`. The Vite dev
+server listens on http://localhost:5173 by default. If you choose a
 custom `--identity` or `--network`, use those same values for a later deployment.
 With `--docker`, the frontend starts automatically; setup does not deploy contracts,
 even if `--deploy` is also supplied. Follow the deployment steps in the
 [Docker environment guide](docs/docker-environment.md#building-and-deploying-contracts).
+
+The steps above were checked line by line against `scripts/setup-local.sh`,
+`package.json`, and `docker-compose.yml`. See the
+[README setup instructions audit](docs/readme-setup-audit.md) for the evidence
+and the open items. If a step fails, start from the
+[troubleshooting decision tree](docs/troubleshooting.md#decision-tree).
 
 For the full CLI reference (deploy, KYC, compliance, tests):
 
@@ -148,7 +162,7 @@ docker compose --env-file .env.docker up --build
 bash scripts/docker-health.sh        # confirm the stack is ready
 ```
 
-See [docs/docker-environment.md](docs/docker-environment.md) for full instructions.
+See [docs/docker-environment.md](docs/docker-environment.md) for full instructions, including the [Docker profile selection guide](docs/docker-environment.md#profile-selection) (standalone, indexer, frontend, and combined stack profiles with resource needs) and the [Docker data-reset instructions](docs/docker-environment.md#resetting-data) (which volumes, containers, identities, and manifests are removed or retained).
 
 ### Build contracts only
 
@@ -186,7 +200,10 @@ IDs. Use `scripts/verify-deployment.sh` to check a real deployment. The crate
 has no `testutils` feature, so do not add `--features testutils` to this
 command. The broad command above already includes these tests. Per-crate
 commands are listed in
-[CONTRIBUTING.md](CONTRIBUTING.md#full-command-reference).
+[CONTRIBUTING.md](CONTRIBUTING.md#full-command-reference). For a map of
+public contract entry points and business scenarios to the existing unit and
+integration tests, see the
+[contract test coverage map](docs/contract-test-coverage-map.md).
 
 ---
 
@@ -265,6 +282,7 @@ For a full reference of every public method, data structure, and error code acro
 - [x] Release automation and changelog generation — see [docs/release-process.md](docs/release-process.md)
 - [x] Secret-safe deployment documentation — see [docs/secret-safe-deployment.md](docs/secret-safe-deployment.md)
 - [x] Rollback and recovery guide — see [docs/rollback-and-recovery.md](docs/rollback-and-recovery.md)
+- [x] Test-data privacy rules for every suite — see [docs/test-data-privacy.md](docs/test-data-privacy.md)
 
 ---
 
@@ -294,8 +312,12 @@ Veritoken/
 │   ├── release-process.md      # Release and changelog process
 │   ├── rollback-and-recovery.md # Rollback procedures
 │   ├── secret-safe-deployment.md # Secret handling guidance
+│   ├── test-data-privacy.md     # Synthetic test-data rules for every suite
 │   ├── storage-patterns.md     # Storage tier reference
 │   ├── verifier-key-revocation.md # Safe verifier retirement and revocation
+│   ├── key-rotation-rehearsal.md # Admin and verifier key-rotation rehearsal
+│   ├── compromised-verifier-drill.md # Compromised-verifier response drill
+│   ├── incident-update-template.md # Customer-facing incident updates
 │   ├── transfer-denial-troubleshooting.md # Deny reason → operator action matrix
 │   └── incident-response.md   # Operational incident runbook
 ├── scripts/
@@ -320,14 +342,15 @@ Veritoken/
 |---|---|
 | [docs/deployment-automation.md](docs/deployment-automation.md) | Resumable deployment, canonical manifests, and code/metadata verification |
 | [docs/mainnet-deployment.md](docs/mainnet-deployment.md) | Step-by-step mainnet deployment with production checklist |
+| [docs/mainnet-canary-playbook.md](docs/mainnet-canary-playbook.md) | Canary deployment playbook: limited-scope activation, observation, signoff, and expansion or rollback |
+| [docs/post-deployment-evidence-package.md](docs/post-deployment-evidence-package.md) | Post-deployment evidence package: manifest, artifact hashes, transaction IDs, health checks, screenshots, and reviewer signoff |
+| [docs/sdk-test-coverage-map.md](docs/sdk-test-coverage-map.md) | SDK test coverage map: client construction, reads, writes, events, errors, networks, and packaging behavior |
+| [docs/browser-e2e-smoke-checklist.md](docs/browser-e2e-smoke-checklist.md) | Browser end-to-end smoke checklist: load, wallet mock, route navigation, form submission, confirmation, and status views |
 | [docs/contract-initialization-prerequisites.md](docs/contract-initialization-prerequisites.md) | Every constructor and `initialize` parameter, and the one-time setup before an asset contract is usable |
 | [docs/role-separation.md](docs/role-separation.md) | How issuer, admin, compliance operator, KYC verifier, pauser, and upgrader map to on-chain authority, with separation recommendations |
 | [docs/invoice-lifecycle-validation-worksheet.md](docs/invoice-lifecycle-validation-worksheet.md) | Invoice state transitions and rejections, each tied to a unit test |
 | [docs/event-name-review.md](docs/event-name-review.md) | Inventory of every contract event, and where the SDK and indexer names drift from it |
-| [docs/event-indexer-retention-policy.md](docs/event-indexer-retention-policy.md) | Event indexer retention policy: stored event classes, retention duration, archival, deletion, and access controls |
-| [docs/contract-negative-test-matrix.md](docs/contract-negative-test-matrix.md) | Test coverage and negative-test matrix for the Rust contracts: invalid roles, duplicate actions, boundary amounts, expiry, and paused-state cases |
-| [docs/frontend-test-coverage-map.md](docs/frontend-test-coverage-map.md) | Frontend test coverage map: routes, wallet states, forms, dialogs, tables, and error banners mapped to Vitest coverage |
-| [tests/integration/README.md](tests/integration/README.md) | Integration fixture maintenance checklist: fixture ownership, refresh, review, and network-independent execution requirements |
+| [docs/database-migration-rehearsal-guide.md](docs/database-migration-rehearsal-guide.md) | Rehearsal procedure for event indexer schema changes: backup, dry run, migration, verification, and rollback |
 | [docs/storage-patterns.md](docs/storage-patterns.md) | Storage tier rationale and TTL bump map for every `DataKey` |
 | [docs/storage-ttl-maintenance-schedule.md](docs/storage-ttl-maintenance-schedule.md) | Recurring maintenance and spot-check schedule for storage tiers and TTLs |
 | [docs/public-api-naming-audit.md](docs/public-api-naming-audit.md) | Naming consistency review of contract methods, parameters, and return descriptions |
@@ -335,6 +358,9 @@ Veritoken/
 | [docs/sdk-network-selection-matrix.md](docs/sdk-network-selection-matrix.md) | Testnet, mainnet, futurenet, and standalone settings with required environment variables |
 | [docs/sdk-support-escalation-template.md](docs/sdk-support-escalation-template.md) | SDK support escalation template: network, SDK and Stellar SDK versions, contract ID, transaction hash, and redacted request details |
 | [docs/incident-response.md](docs/incident-response.md) | Operational runbook: pause, key rotation, compromised verifier, upgrade |
+| [docs/key-rotation-rehearsal.md](docs/key-rotation-rehearsal.md) | Rehearsal of admin and verifier key rotation: preparation, rotation, verification, communication, and rollback |
+| [docs/compromised-verifier-drill.md](docs/compromised-verifier-drill.md) | Drill for a compromised KYC verifier: detection, revocation, holder impact, evidence preservation, and recovery verification |
+| [docs/incident-update-template.md](docs/incident-update-template.md) | Customer-facing incident update templates with deadlines for detection, containment, recovery, resolution, and follow-up |
 | [docs/kyc-approval-lifecycle.md](docs/kyc-approval-lifecycle.md) | Every KYC holder state, transition, and required role, cross-referenced to contract methods and tests |
 | [docs/kyc-jurisdiction-tier-guidance.md](docs/kyc-jurisdiction-tier-guidance.md) | How to use Basic / Accredited / Institutional tiers and jurisdiction codes, and how to declare supported jurisdictions |
 | [docs/kyc-expiry-reminder-checklist.md](docs/kyc-expiry-reminder-checklist.md) | Monitoring cadence and actions before, at, and after KYC approval expiry |
@@ -347,14 +373,19 @@ Veritoken/
 | [docs/invoice-settlement-evidence-expectations.md](docs/invoice-settlement-evidence-expectations.md) | Off-chain records required to support partial and full settlement entries: payment confirmation, reconciliation, redemption caps, batch settlement, and dust |
 | [docs/property-dividend-distribution-rehearsal-guide.md](docs/property-dividend-distribution-rehearsal-guide.md) | End-to-end rehearsal guide for a test distribution: preflight, snapshot, deposit, entitlement verification, holder claims, and reconciliation |
 | [docs/property-holder-export-reconciliation-checklist.md](docs/property-holder-export-reconciliation-checklist.md) | Repeatable process for comparing on-chain share balances and dividend entitlements with the off-chain dividend ledger |
-| [docs/glossary.md](docs/glossary.md) | Definitions of Veritoken terms: tiers, jurisdictions, verifiers, lockups, retirement receipts, dividend index |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Common problems and fixes for contributors and operators |
+| [docs/glossary.md](docs/glossary.md) | Definitions of Veritoken terms: tiers, jurisdictions, verifiers, lockups, retirement receipts, dividend index, plus a contract/SDK/frontend naming table and completeness review |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | Common problems and fixes for contributors and operators, with a decision tree grouped by toolchain, build, Docker, deployment, network, wallet, and runtime symptoms |
 | [docs/examples/](docs/examples/) | Language-specific integration examples (Python, JavaScript), including the secret-free [mainnet read-only setup example](docs/examples/README.md#mainnet-read-only-setup) |
 | [docs/community-showcase.md](docs/community-showcase.md) | Community integrations, extensions, and reference implementations built on Veritoken |
+| [docs/example-maturity-levels.md](docs/example-maturity-levels.md) | Demo, Prototype, Production-reviewed, and Archived statuses for examples and showcase entries |
 | [docs/gas-report.md](docs/gas-report.md) | Baseline gas and performance measurements |
 | [docs/security-checklist.md](docs/security-checklist.md) | Security review checklist and hardening playbook |
+| [docs/test-data-privacy.md](docs/test-data-privacy.md) | Privacy rules for test suites, fixtures, examples, screenshots, and validation evidence: synthetic identities and addresses only, with self-check commands and a documented standalone-seed exception |
 | [docs/carbon-credit-token.md](docs/carbon-credit-token.md) | Carbon-credit units, supply lifecycle, retirement semantics, and receipt lookup |
-| [sdk/README.md](sdk/README.md) | TypeScript SDK guide: getting started, multi-network configuration, per-contract reference, error/event handling, adding a new contract client, and the [SDK version compatibility table](sdk/README.md#version-compatibility) |
+| [sdk/README.md](sdk/README.md) | TypeScript SDK guide: getting started, multi-network configuration, per-contract reference, error/event handling, adding a new contract client, and the [versioning policy](sdk/VERSIONING.md) |
+| [docs/documentation-version-labels.md](docs/documentation-version-labels.md) | Contract, SDK, frontend, and network versions each guide applies to, with the current version baseline |
+| [docs/documentation-link-maintenance.md](docs/documentation-link-maintenance.md) | Repeatable procedure for finding broken, missing-anchor, and stale repository-relative links |
+| [docs/bug-reproduction-checklist.md](docs/bug-reproduction-checklist.md) | What a bug report needs: versions, network, contract IDs, wallet, browser, logs, and redaction |
 
 ---
 
@@ -365,6 +396,8 @@ To report a vulnerability, please follow the [Security Policy](SECURITY.md). Do 
 For operational incidents — emergency pause, admin key rotation, compromised verifier, contract upgrade — follow the [Incident Response Runbook](docs/incident-response.md).
 
 For deployment secret handling and safe environment variable practices, see [docs/secret-safe-deployment.md](docs/secret-safe-deployment.md).
+
+For the privacy rules that govern test suites, fixtures, examples, screenshots, and validation evidence, see [docs/test-data-privacy.md](docs/test-data-privacy.md).
 
 For rollback and recovery procedures after a bad deployment or misconfiguration, see [docs/rollback-and-recovery.md](docs/rollback-and-recovery.md).
 

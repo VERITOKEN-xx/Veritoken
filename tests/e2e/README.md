@@ -32,6 +32,11 @@ npm run test:ui          # Playwright's UI mode
 npm run report           # open the last HTML report
 ```
 
+For a manual, ordered walkthrough of the browser smoke path (load, wallet
+mock, route navigation, form submission, confirmation, and status views) and
+how each step maps to the Playwright specs in this package, see
+[`docs/browser-e2e-smoke-checklist.md`](../../docs/browser-e2e-smoke-checklist.md).
+
 `playwright.config.ts`'s `globalSetup` (`global-setup.ts`) does the heavy
 lifting before any spec runs: checks Docker is reachable, starts a
 `stellar/quickstart:latest --standalone` container, waits for its RPC to
@@ -84,6 +89,12 @@ budget many times over. Instead:
   `fixtures/accounts.ts`'s per-spec labels) for anything address-scoped —
   KYC records, token balances, blocklist entries — so no spec's outcome
   depends on another spec's side effects.
+- All wallet identities, contract IDs, and metadata strings in this suite are
+  synthetic, following the repository-wide rules in
+  [docs/test-data-privacy.md](../../docs/test-data-privacy.md). That includes
+  the committed screenshot baselines under `__screenshots__/`: generate them
+  against the synthetic local deployment only, and never capture a screen
+  showing real wallet or customer data.
 - Two actions mutate genuinely global contract state and are each touched by
   exactly one spec: `invoice-lifecycle.spec.ts` is the only spec that calls
   `settle()` (the single deployed invoice's settlement flag has no

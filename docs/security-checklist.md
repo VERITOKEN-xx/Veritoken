@@ -25,6 +25,10 @@ Work through each section in order. For each item:
 Mark findings with the contract name and function so they can be tracked to a
 fix.
 
+Record the scope, threat model, findings, owners, mitigations, retest results,
+and residual risk for each review in the
+[Security Review Evidence Template](security-review-evidence-template.md).
+
 ---
 
 ## 1. Authorization
