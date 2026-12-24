@@ -23,7 +23,7 @@ For runnable, end-to-end examples (including this SDK vs. raw JS/Python), see
 | Look up a method on a specific contract | [Contract-by-contract reference](#contract-by-contract-reference), [Public SDK method index](#public-sdk-method-index) |
 | Run a runnable example | [SDK walkthroughs](#sdk-walkthroughs), [../docs/examples/](../docs/examples/) |
 | Handle errors, retries, timeouts, or cancellation | [Error handling](#error-handling), [Retries and timeouts](#retries-and-timeouts), [Cancellation and timeout guidance](#cancellation-and-timeout-guidance) |
-| Run or write tests | [Running the SDK tests](#running-the-sdk-tests), [Testing your integration](#testing-your-integration) |
+| Run or write tests | [Running the SDK tests](#running-the-sdk-tests), [Testing your integration](#testing-your-integration), [SDK test coverage map](../docs/sdk-test-coverage-map.md) |
 | Verify the published package shape | [Package smoke-test procedure](#package-smoke-test-procedure) |
 | Understand versioning and deprecations | [Versioning and breaking changes](#versioning-and-breaking-changes), [Deprecation notice template](#deprecation-notice-template) |
 
@@ -58,6 +58,7 @@ For runnable, end-to-end examples (including this SDK vs. raw JS/Python), see
 - [../docs/contract-error-catalog.md](../docs/contract-error-catalog.md) — per-contract numeric error codes and their meanings.
 - [../docs/examples/README.md](../docs/examples/README.md) — index of runnable SDK and raw-client examples.
 - [../docs/troubleshooting.md](../docs/troubleshooting.md) — common failures and fixes.
+- [../docs/sdk-test-coverage-map.md](../docs/sdk-test-coverage-map.md) — SDK test coverage matrix (client construction, reads, writes, events, errors, networks, packaging) and the command to run the SDK test suite.
 - [VERSIONING.md](VERSIONING.md) — SemVer policy, breaking-change process, and deprecation rules.
 
 ## Install
@@ -1357,6 +1358,11 @@ testnet, mainnet, futurenet, or a standalone node. Any behaviour that depends
 on a live network (real contract IDs, funded accounts, submitted
 transactions) is **not** verified by these commands and must be exercised
 separately against the target network.
+
+For a per-area map of what the SDK tests cover — client construction, reads,
+writes, events, errors, networks, and packaging — see
+[docs/sdk-test-coverage-map.md](../docs/sdk-test-coverage-map.md). It lists the
+test files behind each area and the command to run the SDK test suite.
 
 ## Testing your integration
 

@@ -120,6 +120,8 @@ For the full first-response checklist for a possibly exposed deployment credenti
 
 Admin rotation is a **two-step handover** to prevent accidental lockout.
 
+Rehearse rotation and rollback before you need them with the [Key-Rotation Rehearsal Guide](key-rotation-rehearsal.md). It also lists how each contract's handover differs and what to do if a rotation stops halfway.
+
 ### Step 1 — Propose the new admin (from the current admin key)
 
 ```bash
@@ -191,6 +193,7 @@ This section is the short version. The full procedure — inventory, the
 choice between bulk and selective revocation, verification, and how not to
 re-revoke restored holders — is in the
 [Verifier-Key Revocation Runbook](verifier-key-revocation.md#b-compromised-key).
+Practice it with the [Compromised-Verifier Response Drill](compromised-verifier-drill.md).
 
 ### Step 1 — Remove the verifier first
 
@@ -417,6 +420,8 @@ stellar contract invoke \
 
 ## 5. Holder Communication
 
+The messages below are the short form. For one template per phase (detection, containment, recovery, resolution, follow-up), with deadlines and wording rules, use the [Customer-Facing Incident Update Template](incident-update-template.md).
+
 ### Immediate (within 1 hour of incident)
 
 Post to all official channels (project Discord/Telegram/Twitter/email list):
@@ -427,7 +432,7 @@ Post to all official channels (project Discord/Telegram/Twitter/email list):
 We are investigating an issue with the Veritoken contracts on <NETWORK>.
 
 As a precautionary measure, all token transfers have been paused.
-No funds have been lost. Your token balances are safe.
+<Only if the incident owner has verified it: Token balances are unchanged.>
 
 We will provide an update within 2 hours.
 
