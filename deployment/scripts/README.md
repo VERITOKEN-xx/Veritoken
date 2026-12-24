@@ -218,6 +218,7 @@ required fields and how reviewers verify code and metadata digests.
   pre-deployment go/no-go worksheet, deployment manifest review checklist, and
   deployment resume scenarios (partial deploy, retry, network timeout,
   mismatched manifest, and interrupted verification).
-- [`docs/deployment-automation.md`](../../docs/deployment-automation.md) —
-  audited example deployment configurations and the validation commands used
-  to confirm they contain no secrets or real identifiers.
+- [`docs/mainnet-canary-playbook.md`](../../docs/mainnet-canary-playbook.md) —
+  staged mainnet canary procedure (limited-scope activation, observation,
+  signoff, and expansion or rollback) that uses `deploy.ts` and
+  `verify-manifest.ts`.

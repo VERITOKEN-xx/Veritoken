@@ -43,6 +43,170 @@ The `frontend` service also waits for `stellar` to be healthy.
 
 ---
 
+## Profile selection
+
+The repository ships two compose files:
+
+- `docker-compose.yml` — the main development stack (`stellar`, `contracts`, `frontend`).
+- `docker-compose.indexer.yml` — the event indexer stack (`postgres`, `stellar`, `indexer`).
+
+Neither file uses Compose `profiles:` keys today; each service in a file starts
+when that file is brought up. "Profiles" below therefore means the practical
+selection of which compose file(s) and services to start, not a Compose
+`profiles:` attribute. If `profiles:` keys are added later, update this table.
+
+| Profile / stack | Services started | Typical use case | Exposed host ports | Rough resources (estimates) |
+|---|---|---|---|---|
+| **standalone** | `stellar` only (`docker compose --env-file .env.docker up stellar`) | Inspect the local chain, run RPC calls, debug ledger state | 8000 | ~0.5–1 CPU, ~0.5–1 GB RAM, ~1–2 GB disk for the image |
+| **frontend** | `stellar` + `frontend` (`docker compose --env-file .env.docker up stellar frontend`) | UI work against an already-deployed contract set | 8000, 5173 | ~1–2 CPU, ~1–2 GB RAM, ~2–3 GB disk (node_modules volume + images) |
+| **combined** (main stack) | `stellar` + `contracts` + `frontend` (`docker compose --env-file .env.docker up`) | Full local development: build/deploy contracts and run the UI | 8000, 5173 | ~2–4 CPU, ~2–4 GB RAM, ~4–6 GB disk (Rust toolchain + caches) |
+| **indexer** | `postgres` + `stellar` + `indexer` (`docker compose -f docker-compose.indexer.yml up`) | Index contract events and query the REST API | 5432, 8000, 3001 | ~1–2 CPU, ~1–2 GB RAM, ~2–3 GB disk (Postgres data volume + images) |
+
+Resource figures are **rough estimates** for a laptop-class machine and will
+vary with image versions, cache state, and how many contracts are deployed or
+indexed. They are not benchmarks.
+
+### Exact commands
+
+```bash
+# Main stack (combined profile): stellar + contracts + frontend
+docker compose --env-file .env.docker up --build
+
+# Standalone Stellar node only
+docker compose --env-file .env.docker up stellar
+
+# Stellar node + frontend dev server
+docker compose --env-file .env.docker up stellar frontend
+
+# Indexer stack: postgres + stellar + indexer
+docker compose -f docker-compose.indexer.yml up --build -d
+```
+
+Required variables for the main stack are listed in `.env.docker.example`;
+copy it to `.env.docker` before starting (see [Environment Variables](#environment-variables)).
+The indexer stack reads only `CONTRACT_IDS` from the host shell (see
+[Event Indexer Stack](#event-indexer-stack)).
+
+### Combining stacks
+
+Both compose files define a `stellar` service that binds host port 8000, so
+they cannot run side by side unchanged. To run the indexer against the main
+stack's Stellar node, either:
+
+- start the main stack, then start only the indexer services with the port
+  conflict avoided, e.g. `docker compose -f docker-compose.indexer.yml up postgres indexer`
+  after pointing `RPC_URL` at the running node; or
+- change the host port mapping for one of the `stellar` services in the compose
+  file you are editing.
+
+Do not run `docker compose -f docker-compose.indexer.yml up` while the main
+stack's `stellar` is already bound to port 8000.
+
+### Validation evidence for this section
+
+- Static checks performed against the compose files: service names, port
+  mappings, and volume names in the tables above were read directly from
+  `docker-compose.yml` and `docker-compose.indexer.yml` in this repository.
+- `docker compose config` was **not** exercised when this section was written
+  (Docker was not available in the authoring environment). To validate locally:
+
+  ```bash
+  docker compose --env-file .env.docker config
+  docker compose --env-file .env.docker config --services
+  docker compose -f docker-compose.indexer.yml config
+  docker compose -f docker-compose.indexer.yml config --services
+  ```
+
+  Compare the output against the service and port tables above and update this
+  section if they differ.
+======
+
+<<<<<<< SEARCH
+## Stopping the Stack
+
+Stopping and resetting are different operations. Read the table before running a cleanup command.
+=======
+## Resetting local data
+
+Stopping and resetting are different operations. Read the tables below before
+running a cleanup command. All data in this environment is local and
+synthetic — never put real keys, seed phrases, or personal data in it — but
+resets are still irreversible.
+
+### What each operation removes and retains
+
+| Operation | Removed | Retained |
+|---|---|---|
+| `docker compose stop` | Nothing | Containers (stopped), named volumes (`cargo-cache`, `node-modules`), bind-mounted workspace, local Stellar ledger inside the `stellar` container |
+| `docker compose down` | Containers and the compose network; the `stellar` container's in-container ledger | Named volumes (`cargo-cache`, `node-modules`); bind-mounted workspace including `frontend/.env` and any generated identity/manifest files |
+| `docker compose down -v` | Containers, network, and named volumes (`cargo-cache`, `node-modules`) | Bind-mounted workspace including `frontend/.env` and generated identity/manifest files |
+| `docker compose -f docker-compose.indexer.yml down` | Indexer containers and network; the `stellar` container's in-container ledger | The `postgres-data` named volume (indexed events) |
+| `docker compose -f docker-compose.indexer.yml down -v` | Indexer containers, network, and the `postgres-data` named volume | Bind-mounted workspace |
+| `docker volume rm <volume>` | Only the named volume you pass (e.g. `node-modules`, `cargo-cache`, or the indexer's `postgres-data`) | Everything else |
+| Manual deletion of generated files | Only the files you delete (see below) | Everything else |
+
+Notes:
+
+- The `stellar` service has no volume; its ledger lives inside its container.
+  Any `down` resets the local chain, and `down -v` does not change that.
+- `down -v` does not delete anything that `down` does not already reset except
+  the named volumes listed above.
+- Volume names are prefixed by the compose project name (by default the
+  directory name, e.g. `veritoken_node-modules`). Use
+  `docker volume ls` or `docker compose config --volumes` to see the exact
+  names on your machine before running `docker volume rm`.
+
+### Generated identity and deployment artifacts
+
+The scripts inside the `contracts` container write to the bind-mounted
+workspace, so they survive `down` and `down -v`:
+
+| Artifact | Produced by | Notes |
+|---|---|---|
+| Stellar CLI identity (e.g. `veritoken-dev`) | `scripts/setup-identity.sh` | Stored in the container's Stellar CLI config directory; recreated by re-running the script |
+| `frontend/.env` contract IDs | `scripts/deploy.sh` | Refers to the old ledger after any reset; redeploy to regenerate |
+| Local deployment manifests / deploy output | `scripts/setup-local.sh` and `scripts/deploy.sh` | Synthetic local values only; safe to delete and regenerate |
+
+To remove generated artifacts, delete the specific files (for example
+`frontend/.env` and any deploy output directory written by the scripts) and
+re-run `scripts/setup-identity.sh` and `scripts/deploy.sh` inside the
+`contracts` container. Do not delete files you did not generate.
+
+### Warnings
+
+- Deleting a Stellar CLI identity removes its local secret key. If you used a
+  synthetic local identity this is harmless; if you ever stored a real key
+  locally, back it up first.
+- `docker compose down -v` on the indexer stack drops `postgres-data` and all
+  indexed events. They are re-indexed from the chain on the next start, but
+  only for contracts listed in `CONTRACT_IDS`.
+- After any reset, contract IDs in `frontend/.env` and `.env.docker` refer to
+  the old ledger and will not work until you redeploy.
+
+### Validation evidence for this section
+
+- Volume and container names above were read from `docker-compose.yml` and
+  `docker-compose.indexer.yml` in this repository.
+- `docker compose config` was **not** exercised when this section was written
+  (Docker was not available in the authoring environment). To validate locally:
+
+  ```bash
+  docker compose --env-file .env.docker config --volumes
+  docker compose -f docker-compose.indexer.yml config --volumes
+  docker volume ls
+  ```
+
+  Confirm the volume names match the table above (accounting for the compose
+  project-name prefix) and update this section if they differ.
+
+---
+
+## Stopping the Stack
+
+Stopping and resetting are different operations. Read the table before running a cleanup command.
+
+---
+
 ## Building and Deploying Contracts
 
 Open a shell in the contracts container:
@@ -277,7 +441,7 @@ container:
 Check `docker compose logs stellar`. The quickstart image requires a healthy Docker networking environment. If port 8000 is already in use, change the host port in `docker-compose.yml`.
 
 **`contracts` container fails `cargo check`**
-The Rust source has a compile error. Run `docker compose exec contracts bash` and `cargo check --target wasm32-unknown-unknown` to see the full error.
+The Rust source has a compile error. Run `docker compose exec contracts bash` and `cargo check --target wasm32v1-none` to see the full error.
 
 **Frontend shows blank contract IDs**
 Run `bash scripts/deploy.sh` inside the contracts container first to populate `frontend/.env`.

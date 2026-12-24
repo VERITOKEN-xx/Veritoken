@@ -554,6 +554,11 @@ accepting a deployment. Field names below match
 `deployment/scripts/verify-manifest.ts` and the fixture tests under
 `scripts/deployment/tests`.
 
+The manifest is one input to the post-deployment evidence package; see
+[docs/post-deployment-evidence-package.md](post-deployment-evidence-package.md)
+for the full list of artifacts, hashes, transaction IDs, health checks, and
+reviewer signoff required before a deployment is considered complete.
+
 Required top-level fields:
 
 - `schema_version` — must equal `1`;
@@ -728,29 +733,11 @@ Hand over contract IDs only when `status` is `passed` and `summary.failed` is
 `0`. A failed check carries a `detail` field where available; fix the cause and
 re-run `verify` rather than redeploying blindly.
 
-## Environment-variable drift reporting
-
-Use the [environment-variable drift report template](environment-drift-report-template.md)
-to record frontend, deployment, and indexer variables that differ from an
-approved baseline. The template is a review artifact, not a deployment step:
-it does not submit transactions or modify any config file.
-
-Compare the variables declared in these sources against the approved baseline
-for the target environment:
-
-- deployment configs: `deployment/config.testnet.json`,
-  `deployment/config.mainnet.example.json`, and
-  `deployment/examples/*/config.json`;
-- indexer variables: `services/event-indexer/src/config.ts`; and
-- frontend variables merged into `frontend/.env` (see the `env_key` fields in
-  the deployment configs).
-
-Record each difference with its source file, variable name, baseline value,
-observed value, and whether the change is approved. **No secret keys, seed
-phrases, RPC authentication headers, or other sensitive values may appear in
-the report** — record only the variable name and a redacted or synthetic
-description of the value, consistent with
-[docs/secret-safe-deployment.md](secret-safe-deployment.md).
+For a limited-scope mainnet rollout, follow the
+[canary deployment playbook](mainnet-canary-playbook.md) for activation,
+observation, signoff, and expansion or rollback, and assemble the
+[post-deployment evidence package](post-deployment-evidence-package.md) from
+the passing verification report and manifest.
 
 ## Environment variables
 

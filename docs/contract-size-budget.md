@@ -81,7 +81,84 @@ CI; use it locally to catch contracts approaching their budget.
 
 ---
 
+## Monitoring procedure
+
+Follow this procedure whenever a contract changes, a dependency is added or
+upgraded, or a release is prepared. It is repeatable from a clean checkout and
+requires no private context.
+
+### 1. Establish a baseline
+
+Build the release WASM artifacts and record the current sizes without enforcing
+any limit:
+
+```bash
+cargo build --release --target wasm32v1-none
+bash scripts/check-wasm-size.sh --print-sizes
+```
+
+Record the output (contract name, byte size, and percentage of budget) in the
+pull request or issue so reviewers can compare before and after. `--print-sizes`
+never fails the command, so it is safe to run on any branch.
+
+### 2. Compare against thresholds
+
+| Threshold | Value | Where it is defined | Effect |
+|---|---|---|---|
+| Minimum artifact size | 4 KB (4096 bytes) | `scripts/verify-artifacts.sh` | Fails CI if a built `.wasm` is missing, lacks WASM magic bytes, or is smaller than 4 KB |
+| Per-contract budget | `BUDGETS` table (≤ 128 KB) | `scripts/check-wasm-size.sh` | Local check fails when a contract exceeds its budget |
+| Near-limit warning | ≥ 90 % of budget | `scripts/check-wasm-size.sh` | Local warning only; does not fail the check |
+| CI hard cap | 128 KB (131072 bytes) | `MAX_BYTES` in `scripts/verify-artifacts.sh` and `THRESHOLD_BYTES` in `.github/workflows/ci.yml` | Fails CI for any `.wasm` above the cap |
+
+A contract at or above 90 % of its budget is **approaching the limit** and must
+be investigated before merge even though the local check still passes. A
+contract above its budget or above 128 KB is **over the limit** and blocks
+merge.
+
+### 3. Investigate an approaching or exceeded limit
+
+Work through these steps in order and note in the PR which ones were tried:
+
+1. **Dependency audit** — inspect the contract's `Cargo.toml` for crates that
+   are unused, duplicated, or pulled in only for a single helper. Check
+   `cargo tree -p <contract-crate> --target wasm32v1-none` for unexpected
+   transitive dependencies.
+2. **Release profile** — confirm the workspace root `Cargo.toml` still has the
+   size-optimised profile shown under *Reducing binary size* below. A missing
+   `opt-level = "z"`, `lto = true`, `codegen-units = 1`, or `strip = "symbols"`
+   can add tens of KB.
+3. **`wasm-opt`** — measure the effect of `wasm-opt -Oz` on the built artifact
+   before deciding whether to add it to the build pipeline.
+4. **Data review** — look for large string literals, static tables, and
+   formatting/debug code compiled into the no-std WASM binary.
+5. **Contract split** — if the feature genuinely needs the space, move shared
+   logic into a helper library or a separate contract rather than raising the
+   budget.
+
+### 4. Remediate or raise the budget
+
+- If the growth is accidental, apply the reductions above and re-run steps 1–2
+  until the contract is back under 90 % of its budget.
+- If the growth is intentional and unavoidable, follow *Raising a budget* below.
+  The script, this document, and the CI thresholds must be updated in the same
+  pull request.
+
+### 5. Record validation evidence
+
+In the PR description, include:
+
+- The exact commands run (for example `cargo build --release --target wasm32v1-none`,
+  `bash scripts/check-wasm-size.sh`, and
+  `WASM_DIR=target/wasm32v1-none/release bash scripts/verify-artifacts.sh`).
+- The before/after size table from `--print-sizes`.
+- Any environment limits, such as a missing `wasm32v1-none` target or a
+  `wasm-opt` version that was not available locally. Do not claim a check passed
+  if it was not actually run.
+
+---
+
 ## Reducing binary size
+=======
 
 If a contract grows beyond its budget, try the following in order:
 
