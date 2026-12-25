@@ -134,6 +134,7 @@ and the open items. If a step fails, start from the
 [troubleshooting decision tree](docs/troubleshooting.md#decision-tree).
 
 For the full CLI reference (deploy, KYC, compliance, tests):
+=======
 
 ```bash
 bash scripts/veritoken-cli.sh help
@@ -344,7 +345,8 @@ Veritoken/
 
 | Document | Description |
 |---|---|
-| [docs/deployment-automation.md](docs/deployment-automation.md) | Resumable deployment, canonical manifests, code/metadata verification, and [RPC endpoint selection](docs/deployment-automation.md#rpc-endpoint-selection) |
+| [docs/deployment-automation.md](docs/deployment-automation.md) | Resumable deployment, canonical manifests, and code/metadata verification |
+| [docs/setup-script-rerun-behavior.md](docs/setup-script-rerun-behavior.md) | Which setup actions are idempotent, which need manual cleanup, and validation evidence |
 | [docs/mainnet-deployment.md](docs/mainnet-deployment.md) | Step-by-step mainnet deployment with production checklist |
 | [docs/mainnet-canary-playbook.md](docs/mainnet-canary-playbook.md) | Canary deployment playbook: limited-scope activation, observation, signoff, and expansion or rollback |
 | [docs/post-deployment-evidence-package.md](docs/post-deployment-evidence-package.md) | Post-deployment evidence package: manifest, artifact hashes, transaction IDs, health checks, screenshots, and reviewer signoff |

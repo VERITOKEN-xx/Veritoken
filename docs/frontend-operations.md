@@ -207,6 +207,37 @@ system, and deployment configuration used. Network-dependent behavior (RPC
 reads, transaction submission, wallet prompts) must be exercised separately on
 a disposable test deployment and is not verified by this document.
 
+
+## Frontend test coverage map (#1309)
+
+Owner for review: frontend maintainers. The detailed map lives in
+[frontend test coverage map](frontend-test-coverage-map.md). It maps routes,
+wallet states, forms, dialogs, tables, and error banners to the Vitest suites
+under `frontend/src` and records which areas have automated coverage and which
+are manual-only. The map is a review aid, not a claim that every listed area is
+covered or that any manual step has been executed.
+
+How to run and read it:
+
+1. **Run the suite:** from `frontend/`, run `npm test` (or `npm run test:run`
+   for a single non-watch run). Run the narrowest relevant file first, for
+   example `npm test -- src/pages/AdminPage.test.tsx`, before the full suite.
+   Coverage output, if enabled in the local configuration, is a local artifact
+   and is not committed.
+2. **Interpret gaps:** a row marked as manual-only or with no matching test file
+   is an uncovered area, not a passing result. A passing unit test for a
+   component does not verify wallet prompts, RPC reads, or transaction
+   submission; those remain manual checks on a disposable test deployment.
+3. **Keep the map current:** when a route, dialog, form, table, or error banner
+   is added, renamed, or removed, update the map in the same change and confirm
+   the referenced test paths still exist.
+
+Validation record for this section: static inspection of the frontend test
+files and `frontend/package.json` scripts to confirm the commands above and the
+paths referenced by the map. No npm, build, lint, test, browser, wallet, or
+network validation was run as part of this edit; the map's coverage statuses
+reflect checked-in test files only.
+
 ## Validation record and review procedure
 =======
 

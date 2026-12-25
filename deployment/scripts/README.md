@@ -137,48 +137,73 @@ STELLAR_NETWORK_PASSPHRASE="Standalone Network ; February 2017" \
 npx tsx verify-manifest.ts
 ```
 
-## RPC Endpoint Selection
+## Funded-account Budget Worksheet
 
-Every script in this directory talks to a single Soroban RPC host, supplied via
-`STELLAR_RPC_URL`. The scripts do not read a list of hosts, do not retry across
-alternate endpoints, and do not perform their own health checks — they send
-requests to the one URL you provide and fail if that host is unreachable or
-returns an error. Selection, fallback, health, and privacy considerations for
-configured RPC hosts are documented in
-[`docs/deployment-automation.md`](../../docs/deployment-automation.md#rpc-endpoint-selection);
-read that section before choosing a host for a deployment.
+Use this worksheet to estimate the XLM needed in the deployer account before
+running `deploy.ts` on testnet or mainnet. It is a planning aid only: Stellar
+fees and base reserves are network parameters that can change, and the figures
+below have **not** been verified against live testnet or mainnet at the time of
+writing. Confirm current values with the network's fee stats and reserve
+requirements before funding a production account.
 
-Points to keep in mind when setting `STELLAR_RPC_URL`:
+### Assumptions
 
-- **Match the network.** `STELLAR_RPC_URL` and `STELLAR_NETWORK_PASSPHRASE`
-  must describe the same network. A testnet passphrase with a mainnet RPC host
-  (or vice versa) will produce confusing failures or, worse, act on the wrong
-  network. The passphrase is not derived from the URL.
-- **One host per run.** If you want to fall back to a second host, re-run the
-  script with a different `STELLAR_RPC_URL`; there is no built-in failover.
-- **Health before deploy.** Confirm the host is healthy (for example with the
-  `getHealth` call shown in the local-node example above) before starting a
-  deployment, rather than relying on the script to detect it.
-- **Privacy.** RPC hosts see the contract IDs, account IDs, and transaction
-  payloads you submit. Prefer a host you operate or trust for mainnet work, and
-  avoid pasting private endpoints or API keys into issues, logs, or committed
-  files. Treat any URL containing credentials as a secret.
-- **No secrets in the URL.** Keep API keys and tokens out of `STELLAR_RPC_URL`
-  where possible; if a provider requires one, supply it through your shell or
-  CI secret store and never commit it.
+- **Base reserve:** 0.5 XLM per entry (account base reserve plus one entry per
+  subentry such as a contract data entry or trustline). Treat this as a
+  placeholder; check the current network base reserve.
+- **Transaction fee:** 100 stroops (0.00001 XLM) per operation at the network
+  minimum, with a 10x safety multiplier for surge pricing (0.0001 XLM per
+  operation). Actual fees depend on network congestion.
+- **Operation count per run** is derived from the deployment config and
+  `deploy.ts` flow: one WASM upload per contract whose hash changed, one
+  `createContract` deploy per changed contract, and one `initialize` call per
+  contract that exposes an initializer. Verification (`verify-manifest.ts`) is
+  read-only and costs no fees.
+- **`MIN_BALANCE_XLM`** defaults to `10` in `check-funded.ts`; the worksheet
+  total must stay above this floor with headroom for retries.
+- Figures are synthetic examples for a config with **5 contracts** (5 WASM
+  uploads, 5 deploys, 5 initialize calls = 15 operations) and assume a fresh
+  deployer account with no existing subentries.
 
-Synthetic examples (placeholders only — not real endpoints):
+### Estimate (synthetic example, 5 contracts)
 
-```bash
-# Local standalone node
-STELLAR_RPC_URL="http://localhost:8000/soroban/rpc"
+| Item | Count | Unit cost (XLM) | Subtotal (XLM) |
+|---|---|---|---|
+| WASM upload operations | 5 | 0.0001 | 0.0005 |
+| Contract deploy operations | 5 | 0.0001 | 0.0005 |
+| Initialize call operations | 5 | 0.0001 | 0.0005 |
+| Contract data entries (base reserve) | 5 | 0.5 | 2.5 |
+| Deployer account base reserve | 1 | 0.5 | 0.5 |
+| Retry / surge headroom (2x ops) | 15 | 0.0001 | 0.0015 |
+| **Estimated total** | | | **~3.51 XLM** |
 
-# Public testnet RPC
-STELLAR_RPC_URL="https://soroban-testnet.stellar.org"
+Add the `MIN_BALANCE_XLM` floor (default 10 XLM) as a separate check: fund the
+account with at least `max(estimated total, MIN_BALANCE_XLM)` plus a buffer for
+unexpected retries. For the example above, funding with **15 XLM** leaves
+comfortable headroom on testnet; mainnet funding should be reviewed with a
+maintainer given the higher cost of mistakes.
 
-# Self-hosted or provider endpoint (replace host with your own)
-STELLAR_RPC_URL="https://rpc.example.invalid/soroban"
-```
+### Testnet vs. mainnet notes
+
+- **Testnet:** use the [Stellar Laboratory](https://laboratory.stellar.org/) or
+  Friendbot to fund the deployer account. Re-run `check-funded.ts` after
+  funding to confirm the balance clears `MIN_BALANCE_XLM`.
+- **Mainnet:** fund from an approved treasury source only after the go/no-go
+  worksheet in
+  [`docs/deployment-automation.md`](../../docs/deployment-automation.md) is
+  signed off. Record the funded amount and the fee/reserve values observed at
+  deployment time in the deployment record.
+- **Re-deploys:** `deploy.ts` skips contracts whose WASM hash is unchanged, so
+  incremental runs cost less than a fresh deploy. Budget for the full amount on
+  the first run and for upload/deploy operations only on subsequent runs.
+
+### Validation record
+
+- Command used to check the deployer balance before deployment:
+  `DEPLOYER_SECRET="<redacted>" STELLAR_RPC_URL="<rpc-url>" npx tsx check-funded.ts`
+- Network-dependent fee and reserve figures in this worksheet are **unverified**
+  unless a contributor has exercised them on the target network and recorded
+  the observed values here.
 
 ## Required GitHub Secrets
 

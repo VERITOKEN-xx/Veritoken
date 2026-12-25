@@ -1,10 +1,36 @@
 #!/usr/bin/env bash
 # Remove a KYC verifier address from the KYC registry.
-# Usage: bash scripts/admin/remove-verifier.sh <verifier_address>
 #
-# Removal stops the verifier from approving, rejecting, or revoking. It does
-# NOT revoke approvals the verifier already issued. See
-# docs/verifier-key-revocation.md before removing a verifier.
+# Purpose:
+#   Removes an existing verifier from the KYC registry so it can no longer
+#   approve, reject, or revoke KYC records. Removal does NOT revoke approvals
+#   the verifier already issued; those remain active until explicitly revoked.
+#   See docs/verifier-key-revocation.md before removing a verifier.
+#
+# Usage:
+#   bash scripts/admin/remove-verifier.sh <verifier_address>
+#
+# Arguments:
+#   <verifier_address>  Stellar address of the verifier to remove (required).
+#
+# Network:
+#   Uses VITE_STELLAR_NETWORK from frontend/.env if present, otherwise
+#   defaults to "testnet". The contract ID is read from VITE_KYC_REGISTRY_ID.
+#
+# Identity:
+#   Signs with the Stellar CLI identity named by ADMIN_IDENTITY (default:
+#   "alice"). The caller address is ADMIN_ADDR if set, otherwise the address
+#   resolved from that identity via `stellar keys address`.
+#
+# Dry-run / confirmation:
+#   This script has NO dry-run mode and NO interactive confirmation prompt.
+#   Running it submits the remove_verifier transaction immediately. Verify the
+#   verifier address, network, and identity before executing.
+#
+# Expected output:
+#   Prints a progress line, the `stellar contract invoke` result for
+#   remove_verifier, and a closing reminder that existing approvals by the
+#   removed verifier remain active until revoked.
 #
 # Example:
 #   bash scripts/admin/remove-verifier.sh GBXXXXXX...
