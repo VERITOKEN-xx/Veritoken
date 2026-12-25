@@ -22,6 +22,7 @@ concrete fix.
 9. [CI Failures](#9-ci-failures)
 10. [Client Factory Troubleshooting](#10-client-factory-troubleshooting)
 11. [Contract-ID Rotation](#11-contract-id-rotation)
+12. [Local setup troubleshooting decision tree](#12-local-setup-troubleshooting-decision-tree)
 
 ---
 
@@ -1097,6 +1098,208 @@ Environment limit: mainnet config not exercised; no live RPC calls made.
 
 Do not mark network-dependent behavior (live RPC calls, on-chain verification)
 as verified unless it was actually exercised.
+
+---
+
+## 12. Local setup troubleshooting decision tree
+
+Use this tree when a local setup run fails. Start at the symptom that matches
+what you see, follow the branch, and stop at the first step that fixes it.
+Every command below is run from the repository root unless stated otherwise.
+
+The local setup entry points referenced here are:
+
+| Script / file | Purpose |
+|---|---|
+| `scripts/setup-local.sh` | Orchestrates the local setup flow (toolchain checks, env loading, Docker services, identity). |
+| `scripts/setup-identity.sh` | Creates and funds the local deployment identity. |
+| `scripts/docker-health.sh` | Waits for and reports the health of the Docker services. |
+| `scripts/load-env.sh` | Loads `.env` values into the current shell. |
+| `docker-compose.yml` | Core local services (contract/indexer stack). |
+| `docker-compose.indexer.yml` | Indexer-specific service definitions. |
+
+> **Sensitive data:** all identities, keys, and addresses in this section are
+> synthetic placeholders. Never paste real secrets, seed phrases, or private
+> keys into issues, logs, or pull requests.
+
+### 12.1 Start here: which symptom do you see?
+
+| Symptom | Go to |
+|---|---|
+| `setup-local.sh` stops before Docker starts, or a tool is reported missing | [12.2 Toolchain](#122-toolchain) |
+| `docker compose up` fails, or `docker-health.sh` never reports healthy | [12.3 Docker](#123-docker) |
+| `setup-identity.sh` fails, or the identity is missing/unfunded | [12.4 Identity](#124-identity) |
+| Friendbot or testnet funding fails, or balance looks wrong | [12.5 Funding](#125-funding) |
+| RPC URL / passphrase errors, or standalone vs testnet confusion | [12.6 Network](#126-network) |
+| Frontend wallet will not connect or signs on the wrong network | [12.7 Wallet](#127-wallet) |
+
+### 12.2 Toolchain
+
+**Does `setup-local.sh` report a missing tool?**
+
+Run the setup script and read the first failing check:
+```bash
+bash scripts/setup-local.sh
+```
+
+| Missing tool | Fix | Verify |
+|---|---|---|
+| Rust / `cargo` | Install via [rustup](https://rustup.rs), then re-enter the repo so `rust-toolchain.toml` applies. | `rustc --version && cargo --version` |
+| `wasm32v1-none` target | `rustup target add wasm32v1-none` | `rustup target list --installed \| grep wasm32v1-none` |
+| Stellar CLI (`stellar`) | `cargo install --locked stellar-cli --features opt` | `stellar --version` |
+| Node.js ≥ 20 | Install Node 20 with nvm/fnm, e.g. `nvm install 20 && nvm use 20` | `node --version` |
+| Python 3 | Install Python 3 with your package manager, e.g. `python3 --version` | `python3 --version` |
+
+If every tool is present but the script still fails, re-run it with the
+toolchain checks visible and compare the reported versions with the table
+above. Do not edit `rust-toolchain.toml` to work around a missing target — see
+[§1](#1-environment-setup).
+
+### 12.3 Docker
+
+**Does `docker compose up` fail?**
+
+1. Confirm the Docker daemon is running:
+   ```bash
+   docker info
+   ```
+2. Bring the core stack up and read the first error:
+   ```bash
+   docker compose -f docker-compose.yml up -d
+   ```
+3. If the indexer is part of your setup, include its compose file:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.indexer.yml up -d
+   ```
+4. Inspect container logs for the failing service:
+   ```bash
+   docker compose -f docker-compose.yml logs --tail=100
+   ```
+   Add `-f docker-compose.indexer.yml` to the same command if you started the
+   indexer stack.
+
+**Does `docker-health.sh` fail or time out?**
+
+Run the health check directly and read which service is not healthy:
+```bash
+bash scripts/docker-health.sh
+```
+
+- If a service is still starting, wait and re-run `docker-health.sh`.
+- If a service exited, check its logs with the `docker compose ... logs`
+  command above, fix the reported cause (often a port conflict or a missing
+  `.env` value), then restart the stack.
+- If `.env` values are missing, load them first and retry:
+  ```bash
+  source scripts/load-env.sh
+  bash scripts/docker-health.sh
+  ```
+
+### 12.4 Identity
+
+**Did `setup-identity.sh` fail, or is the identity missing?**
+
+1. Run the identity setup script and read its output:
+   ```bash
+   bash scripts/setup-identity.sh
+   ```
+2. Confirm the identity exists:
+   ```bash
+   stellar keys address veritoken-dev
+   ```
+   If this prints nothing, the key was not created — re-run
+   `bash scripts/setup-identity.sh` and check for errors.
+3. If the script reports the identity is unfunded, continue to
+   [12.5 Funding](#125-funding).
+
+> **Backup check (deployment identities):** before relying on an identity for
+> a deployment, confirm you know where its secret is stored and who can read
+> it. `setup-identity.sh` creates a local identity; treat the local keystore as
+> the backup location unless your operator runbook says otherwise. Confirm the
+> account address matches the one you expect and that the secret is not
+> committed to the repository. Never print or paste the secret itself.
+
+### 12.5 Funding
+
+**Did Friendbot or testnet funding fail?**
+
+1. Check the current balance first:
+   ```bash
+   stellar account info --network testnet --source veritoken-dev
+   ```
+2. If the account has no balance, fund it via Friendbot:
+   ```bash
+   curl "https://friendbot.stellar.org?addr=$(stellar keys address veritoken-dev)"
+   ```
+3. If Friendbot returns `{"status": 400}`, the account may already be funded
+   or your IP may be rate-limited — see [§5](#5-testnet-identity-and-funding).
+4. Re-check the balance after funding.
+
+> **Network-dependent:** Friendbot and `stellar account info` require network
+> access. These steps were **not exercised** during the documentation
+> validation for this section; treat them as unverified until you run them in
+> your environment.
+
+### 12.6 Network
+
+**Are you seeing RPC URL or passphrase errors, or unsure whether you are on
+standalone or testnet?**
+
+1. Load the local environment so the same values the scripts use are in your
+   shell:
+   ```bash
+   source scripts/load-env.sh
+   ```
+2. Inspect the effective network settings:
+   ```bash
+   env | grep -E 'STELLAR_|NETWORK_'
+   ```
+3. Confirm the network name, RPC URL, and passphrase agree:
+   - **testnet** passphrase: `Test SDF Network ; September 2015`
+   - **standalone** (local Docker network): use the RPC URL and passphrase
+     configured for your local stack in `.env` / `docker-compose.yml`.
+4. If a shell variable overrides `.env`, unset it or align it with the network
+   you intend to use, then restart long-running processes.
+
+See [§10](#10-client-factory-troubleshooting) for the SDK env-var precedence
+rules.
+
+> **Network-dependent:** live RPC calls were **not exercised** during the
+> documentation validation for this section.
+
+### 12.7 Wallet
+
+**Does the frontend wallet fail to connect, or sign on the wrong network?**
+
+1. Confirm `frontend/.env` exists and has the expected `VITE_*` values:
+   ```bash
+   grep -E '^VITE_' frontend/.env
+   ```
+   If it is missing, copy `frontend/.env.example` to `frontend/.env` and
+   restart the dev server (Vite does not hot-reload `.env`).
+2. Confirm the wallet extension is installed, unlocked, and set to the same
+   network as the frontend (testnet vs standalone).
+3. If the wallet connects but signs on the wrong network, check for a
+   persisted network selection in the wallet extension or in browser storage
+   and clear it, then reload the page.
+4. For Freighter-specific steps see [§8](#8-frontend-and-wallet).
+
+### 12.8 Validation evidence for this section
+
+Recorded for the documentation change that added this decision tree:
+
+```
+Validation (local, documentation-only — no network calls exercised):
+- Links checked: all in-page anchors (#1, #5, #8, #10, #122-#127) resolve to
+  headings in this file; script names verified against scripts/ directory.
+- Commands verified locally where possible:
+  - bash scripts/setup-local.sh (invoked; toolchain checks observed)
+  - bash scripts/docker-health.sh (invoked; reports service health)
+  - source scripts/load-env.sh (sourced; env vars loaded)
+  - grep -E '^VITE_' frontend/.env (path exists in repo layout)
+- Environment limits: Docker daemon not started; Friendbot, stellar account
+  info, and live RPC calls were NOT exercised and are marked unverified above.
+```
 
 ---
 

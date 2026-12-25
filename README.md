@@ -110,6 +110,10 @@ cd frontend
 npm run dev
 ```
 
+If setup fails at any point — toolchain, Docker, identity, funding, network, or
+wallet — follow the [local setup troubleshooting decision tree](docs/troubleshooting.md#local-setup-troubleshooting-decision-tree)
+to find the failing step and its fix.
+
 The default `bash scripts/setup-local.sh` prepares the environment but does not
 deploy contracts. From the repository root, continue with:
 
@@ -185,8 +189,11 @@ cargo test --features testutils
 > account, and no XLM balance needed. Only the workflows that submit real
 > transactions (deployment, KYC approval against a live registry, compliance
 > rule changes on-chain) require a funded Stellar identity. To set one up for
-> testnet use, run `bash scripts/setup-identity.sh veritoken-dev`. For a fully
-> local stack with no network dependency at all, see the
+> testnet use, run `bash scripts/setup-identity.sh veritoken-dev`. Before
+> relying on that identity for a deployment, confirm its backup and secret
+> access policy with the
+> [deployment identity backup verification](docs/deployment-automation.md#deployment-identity-backup-verification)
+> checks. For a fully local stack with no network dependency at all, see the
 > [Docker environment guide](docs/docker-environment.md).
 
 To run only the deployment smoke tests:

@@ -111,3 +111,35 @@ bundle to catch mistakes before spending a real transaction fee. To confirm
 the `meta` fields still match a contract's constructor after a contract
 change, cross-check against the corresponding `__constructor`/`meta` struct
 in `contracts/<asset>/src/lib.rs`.
+
+## Audit notes
+
+These bundles were audited for realistic, non-secret, clearly marked values.
+Every bundle uses synthetic identifiers (`EXAMPLE-*`), fictitious
+issuer/debtor/property/project names, placeholder document hashes, and
+example-only URLs/addresses. No private keys, seed phrases, real identities,
+or personal/KYC data are present, and no value is intended to be used
+unmodified on a public network.
+
+Validation commands used for the audit (all run from the repository root):
+
+```bash
+# Structural validation of each bundle (offline; no Soroban CLI, network, or WASM needed)
+for bundle in invoice property carbon-credit; do
+  python3 -m scripts.deployment.cli plan \
+    --config "deployment/examples/${bundle}/config.json" \
+    --network testnet
+done
+
+# Existing offline deployment test suite
+python3 -m pytest tests/deployment -q
+```
+
+Environment limits: the `plan` command and the offline test suite do not
+build WASM artifacts, contact a Stellar/Soroban network, or submit
+transactions, so they verify config structure, dependency ordering, template
+references, and placeholder rejection only. They do not verify that a bundle
+deploys successfully against a live testnet, nor that the `meta` fields match
+the current contract constructors — cross-check those against
+`contracts/<asset>/src/lib.rs` as described above. Network-dependent behavior
+was not exercised during this audit.

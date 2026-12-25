@@ -77,3 +77,26 @@ We consider security research conducted under this policy to be authorised. We w
 - Do not perform denial-of-service attacks against the network or any deployed contracts
 
 We ask that you give us a reasonable amount of time to address the vulnerability before any public disclosure.
+
+---
+
+## Deployment Identity Backup Verification
+
+Deployment identities (the accounts and signers used to deploy and administer contracts) are high-value targets. Before any production deployment, operators should verify that each deployment identity has a recoverable, access-controlled backup. This section describes the minimum checks; see [docs/deployment-automation.md](docs/deployment-automation.md) for the full deployment workflow and [scripts/setup-identity.sh](scripts/setup-identity.sh) for the helper script that prepares a deployment identity.
+
+### Required checks
+
+| Check | What to verify |
+|---|---|
+| **Account** | Confirm the deployment account address matches the intended network and is recorded in the deployment notes. Confirm the account is not shared with personal or unrelated operational use. |
+| **Signer** | Confirm which signer (hardware wallet, multisig, or managed key service) controls the account, that at least the required number of signers are available, and that each signer has been tested with a small transaction on the target network. |
+| **Backup location** | Confirm the recovery material (seed phrase or key backup) is stored in an access-controlled location separate from the primary signer, with a documented owner and restore procedure. Verify a restore has been rehearsed, or record why it has not. |
+| **Secret-access policy** | Confirm who can access the signer and the backup, that access is limited to the minimum required operators, and that access is reviewed when operators change. |
+
+### Handling secrets
+
+- **Never commit** secrets, seed phrases, private keys, keystore files, or backup exports to the repository, including in tests, fixtures, examples, or documentation.
+- **Never include** secrets, seed phrases, private keys, or real account recovery material in vulnerability reports, issues, pull requests, or chat. Use redacted or synthetic placeholders in any example.
+- **Backup locations must be access-controlled.** Do not store recovery material in public or shared locations, and do not rely on a single copy. Record the location and owner in your deployment notes, not in the repository.
+- If you suspect a deployment identity or its backup has been exposed, treat it as a security vulnerability and report it privately using the channels above.
+=======

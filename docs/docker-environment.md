@@ -621,3 +621,26 @@ This suite also loads `deployment/config.testnet.json` through the deployment
 parser without resolving its identity or artifact placeholders. The compose
 check is a lightweight interpolation scan, not a full YAML parser; revisit it
 if compose configuration begins using more complex YAML quoting.
+
+---
+
+## Environment-variable drift reporting
+
+When you change a variable in `.env.docker.example`, `docker-compose.yml`, or
+`docker-compose.indexer.yml`, record the difference from the approved baseline
+using the [environment-variable drift report template](environment-drift-report-template.md).
+
+To compare the Docker stack variables against the baseline:
+
+1. List the variable names defined in `.env.docker.example` and the two compose
+   files (for example `grep -oE '^[A-Z_]+=' .env.docker.example` and the
+   `${VAR...}` interpolations in each compose file).
+2. Compare that list with the baseline recorded in the drift report template.
+3. Fill in one row per variable that was added, removed, or renamed, with the
+   file it appears in and the reason for the change.
+
+Record variable **names** and non-sensitive values only. `ADMIN_SECRET_KEY` and
+any other secret (keys, tokens, passwords) must be redacted — write
+`<redacted>` instead of the value — and must never be copied into the report.
+See [docs/secret-safe-deployment.md](secret-safe-deployment.md) for secret
+handling guidance.
