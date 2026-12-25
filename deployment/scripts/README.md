@@ -28,7 +28,7 @@ manifest JSON with the new contract IDs.
 | Variable | Description |
 |---|---|
 | `DEPLOYER_SECRET` | Stellar secret key of the deployer account |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint |
+| `STELLAR_RPC_URL` | Soroban RPC endpoint (see [RPC endpoint selection](#rpc-endpoint-selection)) |
 | `STELLAR_NETWORK_PASSPHRASE` | Network passphrase |
 | `WASM_DIR` | Directory containing compiled `*.wasm` files |
 | `CONFIG_FILE` | Path to the deployment config JSON |
@@ -85,7 +85,7 @@ Checks that the deployer account exists and has at least `MIN_BALANCE_XLM` XLM
 | Variable | Description | Default |
 |---|---|---|
 | `DEPLOYER_SECRET` | Stellar secret key | required |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint | required |
+| `STELLAR_RPC_URL` | Soroban RPC endpoint (see [RPC endpoint selection](#rpc-endpoint-selection)) | required |
 | `MIN_BALANCE_XLM` | Minimum required XLM balance | `10` |
 
 **Run locally:**
@@ -116,7 +116,7 @@ verification.
 | Variable | Description |
 |---|---|
 | `MANIFEST_FILE` | Path to the manifest JSON to verify |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint |
+| `STELLAR_RPC_URL` | Soroban RPC endpoint (see [RPC endpoint selection](#rpc-endpoint-selection)) |
 | `STELLAR_NETWORK_PASSPHRASE` | Network passphrase |
 
 **Run locally:**
@@ -254,7 +254,7 @@ required fields and how reviewers verify code and metadata digests.
 ## Related Documentation
 
 - [`docs/deployment-automation.md`](../../docs/deployment-automation.md) —
-  pre-deployment go/no-go worksheet, deployment manifest review checklist, and
+  pre-deployment go/no-go worksheet, deployment manifest review checklist,
   deployment resume scenarios (partial deploy, retry, network timeout,
   mismatched manifest, and interrupted verification).
 - [`docs/mainnet-canary-playbook.md`](../../docs/mainnet-canary-playbook.md) —
