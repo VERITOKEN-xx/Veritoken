@@ -17,6 +17,26 @@
 #   4. Creates and funds a testnet identity (or standalone via Docker)
 #   5. Optionally builds and deploys contracts
 #   6. Prints a summary of what to do next
+#
+# Re-running this script is safe and supported. Rerun behavior:
+#   Idempotent (safe to repeat, no manual cleanup needed):
+#     - Prerequisite tool checks and the wasm32v1-none Rust target check
+#     - frontend/.env copy — only created when missing; an existing file is
+#       left untouched (edit it by hand if contract IDs change)
+#     - npm install (root + workspace dependencies)
+#     - Stellar identity creation via scripts/setup-identity.sh (reuses an
+#       existing identity rather than overwriting it)
+#   Requires manual attention or cleanup:
+#     - frontend/.env — not regenerated on rerun; delete it to restore the
+#       template, then re-run to recreate it
+#     - Friendbot funding — only applies to testnet; a rerun may re-fund the
+#       identity, and funding is not available on standalone networks
+#     - --deploy — rebuilds and redeploys contracts on every run, which
+#       replaces deployed contract IDs; update frontend/.env afterwards
+#     - --docker — runs `docker compose up --build -d` and does not deploy
+#       contracts; stop the stack with `docker compose down` (add `-v` to
+#       remove volumes) before switching back to the local toolchain path
+=======
 
 set -euo pipefail
 
@@ -37,7 +57,7 @@ while [[ $# -gt 0 ]]; do
     --deploy)   DO_DEPLOY=1;   shift ;;
     --docker)   USE_DOCKER=1;  shift ;;
     --help|-h)
-      sed -n '2,20p' "$0" | sed 's/^# \?//'
+      sed -n '2,40p' "$0" | sed 's/^# \?//'
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;

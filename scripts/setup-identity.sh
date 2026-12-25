@@ -2,47 +2,13 @@
 # Create a testnet identity and fund it via Friendbot
 # Usage: bash scripts/setup-identity.sh [name]
 #
-# Deployment identity backup verification
-# ---------------------------------------
-# Before deploying with an identity created by this script, confirm the
-# following. Run `bash scripts/setup-identity.sh --verify [name]` for a
-# small, non-destructive check of the local identity state.
-#
-# 1. Account identity confirmation
-#    - `stellar keys address <name>` must print the public address you expect
-#      to deploy from. Compare it with the address recorded in your deployment
-#      notes or the contract admin entry.
-#    - The address is public and safe to share; the secret key is not.
-#
-# 2. Signer configuration
-#    - `stellar keys show <name>` lists the key entry and its network binding.
-#    - `stellar keys ls` lists all configured identities; confirm the intended
-#      name is present and no stale test identities are selected by mistake.
-#    - `stellar network ls` confirms the network name used here (`testnet`)
-#      matches the network you intend to deploy to.
-#
-# 3. Backup location expectations
-#    - `stellar keys generate` stores the secret key in the local Stellar CLI
-#      keystore (typically `~/.config/stellar/identity/<name>.toml`). That file
-#      is the backup source; copy it to an encrypted, access-controlled store
-#      (for example a password manager or encrypted volume).
-#    - Never commit the keystore file, a secret key, or a seed phrase to this
-#      repository. Keep backups outside the working tree and confirm
-#      `git status` is clean of key material before pushing.
-#    - Record only the public address and the backup location reference (not
-#      the secret) in deployment notes.
-#
-# 4. Secret-access policy
-#    - Limit read access to the keystore file and its backup to the operators
-#      who need to deploy (for example `chmod 600` on the local file).
-#    - Agree who may use the identity, and how it is rotated or revoked:
-#      generate a replacement identity, update the contract admin/signer as
-#      required, then remove the old key from the keystore and backups.
-#    - If a key may have been exposed, treat it as compromised: rotate first,
-#      then investigate. Do not reuse an exposed key.
-#
-# The verification mode below only reads local CLI state and prints guidance;
-# it does not create, fund, modify, or delete any identity.
+# Rerun behavior:
+#   - Identity generation is safe to repeat: if the key already exists,
+#     `stellar keys generate` fails and the script reuses the existing key.
+#   - Friendbot funding is only meaningful for unfunded testnet accounts.
+#     On rerun (or for an already-funded account) the request may fail or
+#     be a no-op; errors are ignored and the script still exits successfully.
+#   - This script always targets the Stellar testnet; it never touches mainnet.
 
 set -euo pipefail
 
@@ -132,4 +98,3 @@ curl -s "https://friendbot.stellar.org?addr=$ADDR" | python3 -m json.tool | grep
 
 echo ""
 echo "Done! Use '$NAME' as your identity in deploy.sh"
-echo "Before deploying, run: bash scripts/setup-identity.sh --verify $NAME"
